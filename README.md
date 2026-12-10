@@ -1,4 +1,4 @@
-# Emerald
+# Emerald · Viz Folders
 
 **App:** <https://dotstefano.github.io/Emerald/>
 

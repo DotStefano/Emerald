@@ -464,3 +464,5 @@ table.bib th{cursor:pointer;user-select:none}table.bib a{color:var(--accent);tex
 .wm .wE path{stroke:currentColor;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .wm .wE circle{fill:#10B981}.wm .wE circle.rt{fill:currentColor}
 .wm .sl{color:#10B981;font-weight:600;margin:0 .02em}
+.brand b .wsub{font:500 10.5px var(--mono);color:var(--mut);letter-spacing:.04em;margin-left:8px;vertical-align:1px}
+.wbox .wsub2{font:500 12px var(--mono);color:var(--mut);letter-spacing:.14em;text-transform:uppercase;margin:-2px 0 12px}

@@ -2,13 +2,13 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>var appTheme='auto';try{appTheme=localStorage.getItem('emerald.theme')||'auto';if(appTheme!=='auto')document.documentElement.dataset.theme=appTheme}catch(e){}</script>
-<title>Emerald</title>
+<title>Emerald · Viz Folders</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox=%220 0 32 32%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23111827%22/%3E%3Cg transform=%22translate%285.6 6.9%29 scale%28.7%29%22%3E%3Cpath d=%22M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%223%22 cy=%2213%22 r=%223.4%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2224.3%22 cy=%222.5%22 r=%223.2%22 fill=%22%2310B981%22/%3E%3Ccircle cx=%2221.3%22 cy=%2213%22 r=%223.2%22 fill=%22%2310B981%22/%3E%3Ccircle cx=%2224.3%22 cy=%2223.5%22 r=%223.2%22 fill=%22%2310B981%22/%3E%3C/g%3E%3C/svg%3E">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" id="hlCss" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
-<link rel="stylesheet" href="css/emerald.css?v=3">
+<link rel="stylesheet" href="css/emerald.css?v=4">
 </head><body>
 
 
@@ -20,7 +20,7 @@
 
 <header class="top">
   <div class="brand"><div class="logo"><svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#111827"/><g transform="translate(5.6 6.9) scale(.7)"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="13" r="3.4" fill="#fff"/><circle cx="24.3" cy="2.5" r="3.2" fill="#10B981"/><circle cx="21.3" cy="13" r="3.2" fill="#10B981"/><circle cx="24.3" cy="23.5" r="3.2" fill="#10B981"/></g></svg></div>
-    <div><b><span class="wm" aria-label="Emerald"><svg class="wE" viewBox="0 0 28 26" aria-hidden="true"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15"/><circle class="rt" cx="3" cy="13" r="3.4"/><circle cx="24.3" cy="2.5" r="3.2"/><circle cx="21.3" cy="13" r="3.2"/><circle cx="24.3" cy="23.5" r="3.2"/></svg>mera<span class="sl">/</span>d</span></b><small id="crumb">sin carpeta</small></div></div>
+    <div><b><span class="wm" aria-label="Emerald"><svg class="wE" viewBox="0 0 28 26" aria-hidden="true"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15"/><circle class="rt" cx="3" cy="13" r="3.4"/><circle cx="24.3" cy="2.5" r="3.2"/><circle cx="21.3" cy="13" r="3.2"/><circle cx="24.3" cy="23.5" r="3.2"/></svg>mera<span class="sl">/</span>d</span><span class="wsub">Viz Folders</span></b><small id="crumb">sin carpeta</small></div></div>
   <span class="sp"></span>
   <button class="btn kbtn" id="kBtn" title="Buscar carpetas y archivos; con el cuadro vacío muestra recientes, favoritos y plazos"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Buscar<kbd>Ctrl K</kbd></button>
   <div class="favw" hidden><button class="btn" id="favBtn" title="Carpetas favoritas"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9z"/></svg>Favoritos<span id="favN"></span></button><div id="favMenu" class="menu"></div></div>
@@ -65,6 +65,7 @@
   <div id="welcome"><div class="wbox">
     <div class="logo"><svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#111827"/><g transform="translate(5.6 6.9) scale(.7)"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="13" r="3.4" fill="#fff"/><circle cx="24.3" cy="2.5" r="3.2" fill="#10B981"/><circle cx="21.3" cy="13" r="3.2" fill="#10B981"/><circle cx="24.3" cy="23.5" r="3.2" fill="#10B981"/></g></svg></div>
     <h2><span class="wm" aria-label="Emerald"><svg class="wE" viewBox="0 0 28 26" aria-hidden="true"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15"/><circle class="rt" cx="3" cy="13" r="3.4"/><circle cx="24.3" cy="2.5" r="3.2"/><circle cx="21.3" cy="13" r="3.2"/><circle cx="24.3" cy="23.5" r="3.2"/></svg>mera<span class="sl">/</span>d</span></h2>
+    <p class="wsub2">Viz Folders</p>
     <p>Abre tu carpeta de Google Drive o una carpeta de este computador. Haz clic en una carpeta para ver qué contiene y en un archivo para leerlo.</p>
     <div class="r"><button class="btn pri" id="wDrive"><svg class="i" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.78A6 6 0 0 0 4 12.5 4 4 0 0 0 7 19z"/></svg>Conectar Google Drive</button>
       <label class="btn" for="pick"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>Carpeta local</label></div>
