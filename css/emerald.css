@@ -1,11 +1,11 @@
 /* Design: light and calm, emerald-tinted neutrals · Geist for text, Geist Mono for data · line icons · one accent per branch */
-:root{--bg:#F6F8F7;--canvas:#EEF2F0;--panel:#FFFFFF;--fg:#0D1B17;--fg2:#33443F;--mut:#64756F;--faint:#98A6A0;--line:#E0E7E3;--line2:#CBD5D0;
+:root{--bg:#F6F8F7;--canvas:#E3EAE6;--card:#FFFFFF;--cardline:#C6D1CB;--cardsh:0 1px 2px rgba(6,30,22,.08),0 4px 14px rgba(6,30,22,.09);--panel:#FFFFFF;--fg:#0D1B17;--fg2:#33443F;--mut:#64756F;--faint:#98A6A0;--line:#E0E7E3;--line2:#CBD5D0;
   --hov:#EFF4F1;--sel:#E2F4EB;--acc:#064E3B;--accent:#059669;--ok:#10B981;--danger:#DC2626;--r:10px;
   --sh1:0 1px 2px rgba(6,30,22,.05);--sh2:0 1px 3px rgba(6,30,22,.06),0 6px 16px rgba(6,30,22,.06);--sh3:0 12px 40px rgba(6,30,22,.16);
   --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0A100E;--canvas:#070C0A;--panel:#111915;--fg:#E4EDE9;--fg2:#C0CEC8;--mut:#86968F;--faint:#5A6964;--line:#1D2824;--line2:#2A3833;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0A100E;--canvas:#050807;--card:#18231E;--cardline:#33443D;--cardsh:0 1px 2px #0008,0 6px 16px #0007;--panel:#111915;--fg:#E4EDE9;--fg2:#C0CEC8;--mut:#86968F;--faint:#5A6964;--line:#1D2824;--line2:#2A3833;
   --hov:#17211D;--sel:#0D2A20;--acc:#10B981;--accent:#34D399;--sh2:0 1px 3px #0006,0 6px 16px #0005;--sh3:0 12px 40px #000a;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0A100E;--canvas:#070C0A;--panel:#111915;--fg:#E4EDE9;--fg2:#C0CEC8;--mut:#86968F;--faint:#5A6964;--line:#1D2824;--line2:#2A3833;
+:root[data-theme=dark]{--bg:#0A100E;--canvas:#050807;--card:#18231E;--cardline:#33443D;--cardsh:0 1px 2px #0008,0 6px 16px #0007;--panel:#111915;--fg:#E4EDE9;--fg2:#C0CEC8;--mut:#86968F;--faint:#5A6964;--line:#1D2824;--line2:#2A3833;
   --hov:#17211D;--sel:#0D2A20;--acc:#10B981;--accent:#34D399;--sh2:0 1px 3px #0006,0 6px 16px #0005;--sh3:0 12px 40px #000a;color-scheme:dark}:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
@@ -103,7 +103,7 @@ table.grid th{position:sticky;top:-24px;background:var(--hov);font-weight:600;co
     background-image:radial-gradient(circle,color-mix(in srgb,var(--line2) 70%,transparent) 1px,transparent 1.2px);background-size:24px 24px}
   #svg{width:100%;height:100%;display:block;cursor:grab}#svg:active{cursor:grabbing}
   .lk{fill:none;stroke-width:1.5;stroke-opacity:.55}
-  .card{height:100%;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh2);padding:0 8px 0 10px;
+  .card{height:100%;border-radius:var(--r);background:var(--card);border:1px solid var(--cardline);box-shadow:var(--cardsh);padding:0 8px 0 10px;
     display:flex;align-items:center;gap:10px;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;overflow:hidden;animation:pop .22s ease-out;position:relative}
   .card::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--c)}
   .card:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 2px 4px rgba(16,24,40,.06),0 12px 28px rgba(16,24,40,.10)}
@@ -119,7 +119,7 @@ table.grid th{position:sticky;top:-24px;background:var(--hov);font-weight:600;co
   .card.root{background:var(--acc);border-color:var(--acc);color:var(--bg)}.card.root::before{display:none}
   .card.root .ic{background:rgba(255,255,255,.12);color:var(--bg)}.card.root .m{color:color-mix(in srgb,var(--bg) 65%,transparent)}.card.root .nm{font-size:14px}
   .card.root .tg{color:color-mix(in srgb,var(--bg) 70%,transparent)}.card.root .tg:hover{background:rgba(255,255,255,.12);color:var(--bg)}
-  .stack{flex-direction:column;align-items:stretch;justify-content:center;gap:0;padding:6px;cursor:default;box-shadow:var(--sh1);background:color-mix(in srgb,var(--panel) 85%,transparent)}
+  .stack{flex-direction:column;align-items:stretch;justify-content:center;gap:0;padding:6px;cursor:default;box-shadow:var(--cardsh);background:var(--card)}
   .stack::before{top:8px;bottom:8px;opacity:.5}
   .stack .f{display:flex;gap:8px;align-items:center;font-size:12px;height:22px;padding:0 6px 0 8px;border-radius:5px;cursor:pointer;white-space:nowrap;color:var(--fg2)}
   .stack .f span:last-child{overflow:hidden;text-overflow:ellipsis}

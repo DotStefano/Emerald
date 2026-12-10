@@ -26,7 +26,7 @@ function setLayout(l){LAYOUT=l;try{localStorage.setItem('emerald.layout',l)}catc
 function exportSvg(){
   const h=lastH;if(!h)return null;
   const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();
-  const panel=v('--panel'),fg=v('--fg'),mut=v('--mut'),line=v('--line'),line2=v('--line2'),acc=v('--acc'),onAcc=v('--bg');
+  const panel=v('--card'),fg=v('--fg'),mut=v('--mut'),line=v('--cardline'),line2=v('--line2'),acc=v('--acc'),onAcc=v('--bg');
   const bg=getComputedStyle($('#diagram')).backgroundColor;
   const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
