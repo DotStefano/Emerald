@@ -32,6 +32,8 @@ Es un solo archivo (`index.html`), sin servidor propio: los archivos viajan de G
 - **Favoritos**: estrella en la viñeta; el menú **Favoritos** lleva directo a cada una.
 - **Botones +** al pasar el ratón sobre una tarjeta: el de abajo crea una subcarpeta, el de la derecha una carpeta al mismo nivel.
 - **Orden manual**: arrastra las filas de la viñeta para ordenarlas.
+- **Notas adhesivas**: doble clic en el lienzo, o el botón de nota abajo a la derecha. Se arrastran por la franja superior, se redimensionan desde la esquina y cambian de color.
+- **Color del lienzo**: botón de paleta abajo a la derecha, con rueda de color RGB (también para el color de las notas y de las carpetas).
 
 La personalización se guarda en `.emerald.json` dentro de la carpeta raíz de Drive, así que se ve igual en cualquier PC. Con una carpeta local se guarda en el navegador.
 
@@ -53,6 +55,8 @@ La carpeta local se puede ver y personalizar, pero no modificar.
 | Filtrar | Escribe en **Filtrar carpetas**; `#etiqueta` busca por etiqueta. Esc lo borra. |
 | Ícono, color, etiquetas, grupo | Botón de paleta en la viñeta |
 | Favoritos | Estrella en la viñeta; luego el menú **Favoritos** |
+| Nota adhesiva | Doble clic en el lienzo vacío, o botón de nota abajo a la derecha |
+| Color del lienzo | Botón de paleta abajo a la derecha |
 | Ordenar o mover | Arrastra una fila: sobre otra fila la reordena, sobre una carpeta la mueve |
 | Ver un archivo a pantalla completa | Botón de ampliar, junto a la X del panel |
 | Acciones de archivo | Botones del panel: **Editar**, renombrar, papelera, **Drive** (abrir en Google Drive) |

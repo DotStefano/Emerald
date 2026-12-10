@@ -208,11 +208,13 @@ table.grid th{position:sticky;top:-24px;background:var(--hov);font-weight:600;co
   #close,#wide{display:none}.app.dg #close,.app.dg #wide{display:grid}
   .app.dg #pane.wide{width:100vw}
   </style>
-  <div id="diagram"><svg id="svg"><g id="vp"><g id="clusters"></g><g id="links"></g><g id="nodes"></g></g></svg>
+  <div id="diagram"><svg id="svg"><g id="vp"><g id="clusters"></g><g id="links"></g><g id="nodes"></g><g id="sticky"></g></g></svg>
     <div id="dfilter"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><input id="dfq" placeholder="Filtrar carpetas o #etiqueta" list="tlist" autocomplete="off"><datalist id="tlist"></datalist><small id="dfn"></small><button id="dfx" title="Quitar filtro"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div id="pop"><div class="ph"></div><div class="pb"></div></div>
     <span id="hint"></span>
     <div class="zoombox">
+      <button id="zNote" title="Nueva nota adhesiva (o doble clic en el lienzo)"><svg class="i" viewBox="0 0 24 24"><path d="M15 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/></svg></button>
+      <button id="zBg" title="Color del lienzo"><svg class="i" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.7-1.7h2A5.5 5.5 0 0 0 22 11c0-5-4.5-9-10-9z"/></svg></button><hr>
       <button id="zIn" title="Acercar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <button id="zOut" title="Alejar"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><hr>
       <button id="zFit" title="Encuadrar"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
@@ -565,7 +567,7 @@ function setMode(m){
   $('#app').classList.toggle('dg',m==='dg');
   $('#mDia').classList.toggle('on',m==='dg');$('#mList').classList.toggle('on',m!=='dg');
   $('#pane').classList.remove('on');
-  $('#hint').textContent=m==='dg'?'clic: ver contenido · doble clic: desplegar · + al pasar el ratón: nueva carpeta · arrastra para moverte':'';
+  $('#hint').textContent=m==='dg'?'clic: ver contenido · doble clic: desplegar · doble clic en el lienzo: nota · + al pasar el ratón: nueva carpeta':'';
   if(m==='dg'&&root)drawDiagram(false);
 }
 $('#mList').onclick=()=>setMode('list');$('#mDia').onclick=()=>setMode('dg');
@@ -593,9 +595,10 @@ function elbow(sx,sy,tx,ty){ // conector en ángulo recto con esquinas redondead
 function drawDiagram(fit){
   if(!root)return;
   svgSel=d3.select('#svg');
-  if(!zoom){zoom=d3.zoom().scaleExtent([.15,2.5]).filter(e=>(!e.ctrlKey||e.type==='wheel')&&!e.button&&!(e.target.closest&&e.target.closest('[draggable="true"],.add')))
+  if(!zoom){zoom=d3.zoom().scaleExtent([.15,2.5]).filter(e=>(!e.ctrlKey||e.type==='wheel')&&!e.button&&!(e.target.closest&&e.target.closest('[draggable="true"],.add,.sticky')))
       .on('zoom',e=>{d3.select('#vp').attr('transform',e.transform);if(e.sourceEvent)hidePop()});
-    svgSel.call(zoom).on('dblclick.zoom',null).on('click.trunk',e=>{if(!e.target.closest('foreignObject'))setTrunk(null)})}
+    svgSel.call(zoom).on('dblclick.zoom',null).on('click.trunk',e=>{if(!e.target.closest('foreignObject'))setTrunk(null)})
+      .on('dblclick.note',e=>{if(e.target.closest('foreignObject'))return;const [x,y]=d3.zoomTransform(svgSel.node()).invert(d3.pointer(e,svgSel.node()));addNote(x-100,y-20)})}
   const h=d3.hierarchy(shape(root,0,'#0f172a'));
   d3.tree().nodeSize([W+22,1]).separation((a,b)=>a.parent===b.parent?(clusterOf(a)!==clusterOf(b)&&(clusterOf(a)||clusterOf(b))&&clusterOf(a)!=='§'&&clusterOf(b)!=='§'?1.18:1):1.12)(h);
   // altura por nivel: deja espacio para la pila de archivos más alta del nivel anterior
@@ -646,7 +649,7 @@ function drawDiagram(fit){
     }
     el.appendChild(div);
   });
-  drawClusters(h);paintTrunk();
+  drawClusters(h);paintTrunk();drawNotes();
   if(fit)fitView(h);
 }
 // ---------- personalización: favoritos, ícono, color, etiquetas, grupos y orden ----------
@@ -685,7 +688,8 @@ async function loadMeta(items){
       if(f){metaId=f.id;META=JSON.parse(await (await gDownload({id:f.id,mime:'application/json'})).text())}}
     else{const t=localStorage.getItem(LSM());if(t)META=JSON.parse(t)}
   }catch(e){}
-  META.folders=META.folders||{};META.order=META.order||{};
+  META.folders=META.folders||{};META.order=META.order||{};META.notes=META.notes||[];
+  applyCanvas();
 }
 function folderIc(n,size){const m=metaOf(n);
   return m.icon?`<span class="emo" style="font-size:${size}px">${esc(m.icon)}</span>`:`<span class="fic" style="${m.color?'color:'+m.color:''}">${ic(n===root?'cap':'folder',size)}</span>`}
@@ -785,7 +789,7 @@ function customize(n){
   box.innerHTML=`<div class="box" style="width:min(520px,94vw)"><header>Personalizar «${esc(n.name)}»</header><div class="bd">
     <span class="lbl">Ícono</span><div class="emos">${['',...EMO].map(e=>`<button class="ep${(m.icon||'')===e?' on':''}" data-e="${e}" title="${e?e:'Sin ícono'}">${e||ic('x',14)}</button>`).join('')}</div>
     <input data-k="icon" placeholder="…o pega cualquier emoji" value="${esc(m.icon||'')}" maxlength="12">
-    <span class="lbl">Color</span><div class="cols">${['',...COLS].map(c=>`<button class="col${(m.color||'')===c?' on':''}" data-c="${c}" style="--c:${c||'transparent'}" title="${c||'Automático'}"></button>`).join('')}</div>
+    <span class="lbl">Color</span><div class="cols">${['',...COLS].map(c=>`<button class="col${(m.color||'')===c?' on':''}" data-c="${c}" style="--c:${c||'transparent'}" title="${c||'Automático'}"></button>`).join('')}<button class="col cus${m.color&&!COLS.includes(m.color)?' on':''}" style="--c:${m.color&&!COLS.includes(m.color)?m.color:'transparent'}" title="Elegir en la rueda de color"></button></div>
     <span class="lbl">Etiquetas</span><input data-k="tags" placeholder="#métodos #2026 #urgente" value="${esc((m.tags||[]).map(t=>'#'+t).join(' '))}">
     <span class="lbl">Grupo</span><input data-k="cluster" list="clist" placeholder="Ej.: Investigación (las carpetas hermanas del mismo grupo se dibujan juntas)" value="${esc(m.cluster||'')}">
     <datalist id="clist">${allClusters().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
@@ -794,9 +798,10 @@ function customize(n){
   document.body.appendChild(box);
   const q=s=>box.querySelector(s);let color=m.color||'';
   box.querySelectorAll('.ep').forEach(b=>b.onclick=()=>{q('[data-k=icon]').value=b.dataset.e;box.querySelectorAll('.ep').forEach(x=>x.classList.toggle('on',x===b))});
-  box.querySelectorAll('.col').forEach(b=>b.onclick=()=>{color=b.dataset.c;box.querySelectorAll('.col').forEach(x=>x.classList.toggle('on',x===b))});
+  box.querySelectorAll('.col:not(.cus)').forEach(b=>b.onclick=()=>{color=b.dataset.c;box.querySelectorAll('.col').forEach(x=>x.classList.toggle('on',x===b))});
+  const cus=q('.col.cus');cus.onclick=()=>colorWheel(cus,color||'#059669',c=>{color=c;cus.style.setProperty('--c',c);box.querySelectorAll('.col').forEach(x=>x.classList.toggle('on',x===cus))},{title:'Color de la carpeta',left:1});
   const close=()=>box.remove();
-  q('[data-no]').onclick=close;box.addEventListener('pointerdown',e=>{if(e.target===box)close()});
+  q('[data-no]').onclick=close;box.addEventListener('pointerdown',e=>{if(e.target===box&&!document.querySelector('.cwheel'))close()});
   q('[data-ok]').onclick=()=>{setMeta(n,{icon:q('[data-k=icon]').value.trim(),color,tags:parseTags(q('[data-k=tags]').value),cluster:q('[data-k=cluster]').value.trim(),fav:q('[data-k=fav]').checked});close();reopenPop(n)};
   box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close();if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox')q('[data-ok]').click()});
   q('[data-k=tags]').focus();
@@ -872,6 +877,90 @@ function fitView(h){
   const cx=k*(x1-x0)>box.width-60?h.x:(x0+x1)/2; // si no cabe, centra en la raíz y se arrastra hacia los lados
   svgSel.transition().duration(400).call(zoom.transform,d3.zoomIdentity.translate(box.width/2-k*cx,30).scale(k));
 }
+// ---------- notas adhesivas y color del lienzo ----------
+const NOTE_COLS=['#FDE68A','#FBCFE8','#BFDBFE','#BBF7D0','#DDD6FE','#FED7AA','#E5E7EB'];
+const hex2rgb=h=>{h=h.replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');const v=parseInt(h,16);return [v>>16&255,v>>8&255,v&255]};
+const rgb2hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('').toUpperCase();
+const luma=h=>{const [r,g,b]=hex2rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+function hsv2rgb(h,s,v){const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return [f(5)*255,f(3)*255,f(1)*255]}
+function rgb2hsv(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;
+  if(d)h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;return [(h*60+360)%360,M?d/M:0,M]}
+// rueda de color RGB: tono por ángulo, saturación por radio, brillo con la barra
+function colorWheel(anchor,initial,onChange,opts={}){
+  document.querySelector('.cwheel')?.remove();
+  const box=document.createElement('div');box.className='cwheel';
+  box.innerHTML=`<div class="cwh">${opts.title||'Color'}</div><div class="wheel"><div class="wdark"></div><span class="wk"></span></div>
+    <input type="range" class="wv" min="0" max="100"><div class="wsw">${(opts.presets||[]).map(c=>`<button style="background:${c}" data-c="${c}" title="${c}"></button>`).join('')}</div>
+    <div class="wrow"><input class="whex" maxlength="7" spellcheck="false"><input class="wn" data-i="0" type="number" min="0" max="255" title="R"><input class="wn" data-i="1" type="number" min="0" max="255" title="G"><input class="wn" data-i="2" type="number" min="0" max="255" title="B"></div>
+    <div class="wrow wl"><small>HEX</small><small>R</small><small>G</small><small>B</small></div>
+    ${opts.reset?`<button class="btn wreset">${opts.reset}</button>`:''}`;
+  document.body.appendChild(box);
+  const r=anchor.getBoundingClientRect(),bw=232,bh=box.offsetHeight;
+  box.style.left=Math.max(8,Math.min(innerWidth-bw-8,r.left+(opts.left?r.width-bw:-bw-10)))+'px';
+  box.style.top=Math.max(8,Math.min(innerHeight-bh-8,r.top+(opts.left?r.height+8:r.height-bh)))+'px';
+  const q=s=>box.querySelector(s),wh=q('.wheel'),wk=q('.wk'),wv=q('.wv');
+  let [h,s,v]=rgb2hsv(...hex2rgb(initial||'#FFFFFF'));
+  const paint=(emit=true,from='')=>{const rgb=hsv2rgb(h,s,v),hx=rgb2hex(...rgb);
+    const a=h*Math.PI/180,R=wh.clientWidth/2;wk.style.left=R+Math.cos(a)*s*R+'px';wk.style.top=R+Math.sin(a)*s*R+'px';wk.style.background=hx;
+    q('.wdark').style.opacity=1-v;wv.value=Math.round(v*100);wv.style.setProperty('--top',rgb2hex(...hsv2rgb(h,s,1)));
+    if(from!=='hex')q('.whex').value=hx;if(from!=='rgb')box.querySelectorAll('.wn').forEach(x=>x.value=Math.round(rgb[+x.dataset.i]));
+    if(emit)onChange(hx)};
+  const pick=e=>{const b=wh.getBoundingClientRect(),R=b.width/2,x=e.clientX-b.left-R,y=e.clientY-b.top-R;
+    h=(Math.atan2(y,x)*180/Math.PI+360)%360;s=Math.min(1,Math.hypot(x,y)/R);if(v<.05)v=1;paint()};
+  wh.addEventListener('pointerdown',e=>{wh.setPointerCapture(e.pointerId);pick(e);wh.onpointermove=pick});
+  wh.addEventListener('pointerup',()=>wh.onpointermove=null);
+  wv.oninput=()=>{v=wv.value/100;paint()};
+  q('.whex').oninput=e=>{const t=e.target.value.trim();if(/^#?[0-9a-f]{6}$/i.test(t)){[h,s,v]=rgb2hsv(...hex2rgb(t));paint(true,'hex')}};
+  box.querySelectorAll('.wn').forEach(x=>x.oninput=()=>{const c=[...box.querySelectorAll('.wn')].map(y=>+y.value||0);[h,s,v]=rgb2hsv(...c);paint(true,'rgb')});
+  box.querySelectorAll('.wsw button').forEach(b=>b.onclick=()=>{[h,s,v]=rgb2hsv(...hex2rgb(b.dataset.c));paint()});
+  if(opts.reset)q('.wreset').onclick=()=>{box.remove();opts.onReset()};
+  box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'||e.key==='Enter')box.remove()});
+  setTimeout(()=>document.addEventListener('pointerdown',function f(e){if(!box.contains(e.target)&&e.target!==anchor&&!anchor.contains(e.target)){box.remove();document.removeEventListener('pointerdown',f)}}));
+  paint(false);return box;
+}
+function applyCanvas(){
+  const bg=(META.canvas||{}).bg,d=$('#diagram');
+  d.style.backgroundColor=bg||'';
+  d.classList.toggle('cbg',!!bg);d.classList.toggle('cdark',!!bg&&luma(bg)<.25);
+}
+$('#zBg').onclick=e=>{const cur=(META.canvas||{}).bg||getComputedStyle($('#diagram')).backgroundColor.replace(/rgba?\((\d+),\s*(\d+),\s*(\d+).*/,(m,r,g,b)=>rgb2hex(+r,+g,+b));
+  colorWheel($('#zBg'),cur,c=>{META.canvas={...(META.canvas||{}),bg:c};applyCanvas();saveMeta()},
+    {title:'Color del lienzo',presets:['#F4F5F7','#FFFFFF','#FBF7EF','#EEF6F1','#EEF2FB','#1F2430','#0B0F14'],reset:'Color por defecto',onReset:()=>{if(META.canvas)delete META.canvas.bg;applyCanvas();saveMeta()}})};
+// notas: se guardan en META.notes con su posición en el diagrama
+const noteById=id=>(META.notes||[]).find(n=>n.id===id);
+function addNote(x,y){
+  if(!root)return toast('Abre una carpeta primero');
+  if(x==null){const t=d3.zoomTransform($('#svg')),b=$('#svg').getBoundingClientRect();[x,y]=t.invert([b.width/2,b.height/2]);x-=100;y-=70}
+  const n={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),x:Math.round(x),y:Math.round(y),w:200,h:140,text:'',color:NOTE_COLS[(META.notes||[]).length%NOTE_COLS.length]};
+  (META.notes=META.notes||[]).push(n);saveMeta();drawNotes();
+  setTimeout(()=>document.querySelector(`.sticky[data-id="${n.id}"] textarea`)?.focus(),30);
+}
+function drawNotes(){
+  const L=filterQ?[]:(META.notes||[]);
+  d3.select('#sticky').selectAll('foreignObject').data(L,d=>d.id).join(en=>{
+    const fo=en.append('foreignObject');
+    fo.each(function(d){
+      const el=document.createElement('div');el.className='sticky';el.dataset.id=d.id;
+      el.innerHTML=`<div class="sh"><button class="sc" title="Color">${ic('palette',13)}</button><span class="sg"></span><button class="sx" title="Borrar nota">${ic('x',13)}</button></div><textarea placeholder="Escribe aquí…"></textarea><span class="sr" title="Cambiar tamaño"></span>`;
+      const ta=el.querySelector('textarea');ta.value=d.text;
+      ta.oninput=()=>{noteById(d.id).text=ta.value;saveMeta()};
+      ta.addEventListener('keydown',e=>e.stopPropagation());
+      el.querySelector('.sx').onclick=async()=>{if(ta.value.trim()&&!confirmDel())return;META.notes=META.notes.filter(n=>n.id!==d.id);saveMeta();drawNotes()};
+      el.querySelector('.sc').onclick=e=>colorWheel(e.currentTarget,noteById(d.id).color,c=>{noteById(d.id).color=c;saveMeta();drawNotes()},{title:'Color de la nota',presets:NOTE_COLS,left:1});
+      const drag=(handle,fn)=>handle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();e.stopPropagation();
+        handle.setPointerCapture(e.pointerId);const k=d3.zoomTransform($('#svg')).k,n=noteById(d.id),o={x:e.clientX,y:e.clientY,n:{...n}};el.classList.add('moving');
+        handle.onpointermove=ev=>{fn(n,o.n,(ev.clientX-o.x)/k,(ev.clientY-o.y)/k);place(this,n)};
+        handle.onpointerup=()=>{handle.onpointermove=null;el.classList.remove('moving');saveMeta()}});
+      drag(el.querySelector('.sh'),(n,o,dx,dy)=>{n.x=Math.round(o.x+dx);n.y=Math.round(o.y+dy)});
+      drag(el.querySelector('.sr'),(n,o,dx,dy)=>{n.w=Math.max(140,Math.round(o.w+dx));n.h=Math.max(90,Math.round(o.h+dy))});
+      this.appendChild(el);
+    });return fo})
+  .each(function(d){place(this,d);const el=this.firstChild;el.style.setProperty('--n',d.color);el.classList.toggle('dk',luma(d.color)<.3)});
+}
+function place(fo,d){d3.select(fo).attr('x',d.x).attr('y',d.y).attr('width',d.w).attr('height',d.h)}
+const confirmDel=()=>confirm('¿Borrar esta nota?');
+$('#zNote').onclick=()=>addNote();
+
 $('#zIn').onclick=()=>svgSel&&svgSel.transition().call(zoom.scaleBy,1.25);
 $('#zOut').onclick=()=>svgSel&&svgSel.transition().call(zoom.scaleBy,.8);
 $('#zFit').onclick=()=>root&&drawDiagram(true);
@@ -1181,5 +1270,40 @@ foreignObject.tk .card:not(.root):not(.stack){border-color:var(--c);box-shadow:0
 .col[data-c=""]{background:conic-gradient(#4F6BED,#059669,#E07A3F,#D9467A,#4F6BED)}
 .col.on{box-shadow:0 0 0 2px var(--fg)}
 .ck{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:4px}
+</style>
+<style>
+/* notas adhesivas */
+.sticky{width:100%;height:100%;display:flex;flex-direction:column;background:var(--n);color:#1F2937;border-radius:4px 4px 14px 4px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 8px 20px -8px rgba(0,0,0,.28);position:relative;overflow:hidden}
+.sticky.dk{color:#F9FAFB}
+.sticky.moving{box-shadow:0 18px 40px -12px rgba(0,0,0,.4);opacity:.95}
+.sticky .sh{height:24px;flex:none;display:flex;align-items:center;gap:2px;padding:0 4px;cursor:move;background:rgba(0,0,0,.05)}
+.sticky .sg{flex:1}
+.sticky .sh button{width:20px;height:20px;border:0;background:none;border-radius:5px;color:inherit;opacity:0;cursor:pointer;display:grid;place-items:center;padding:0}
+.sticky:hover .sh button,.sticky:focus-within .sh button{opacity:.55}.sticky .sh button:hover{opacity:1;background:rgba(0,0,0,.08)}
+.sticky textarea{flex:1;border:0;outline:0;resize:none;background:transparent;color:inherit;padding:6px 12px 14px;font:14px/1.45 inherit;font-family:inherit}
+.sticky textarea::placeholder{color:inherit;opacity:.45}
+.sticky .sr{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,rgba(0,0,0,.14) 50%)}
+#diagram.cbg{background-image:radial-gradient(circle,rgba(0,0,0,.13) 1px,transparent 1.2px)}
+#diagram.cdark{background-image:radial-gradient(circle,rgba(255,255,255,.12) 1px,transparent 1.2px)}
+#diagram.cdark .clt,#diagram.cdark #hint{filter:brightness(1.6)}
+/* rueda de color */
+.cwheel{position:fixed;z-index:60;width:232px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh3);display:flex;flex-direction:column;gap:10px;color:var(--fg)}
+.cwh{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+.wheel{position:relative;width:206px;height:206px;border-radius:50%;cursor:crosshair;touch-action:none;
+  background:radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient(from 90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.wdark{position:absolute;inset:0;border-radius:50%;background:#000;pointer-events:none}
+.wk{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.3);pointer-events:none}
+.wv{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:6px;background:linear-gradient(90deg,#000,var(--top,#fff));outline:0;margin:0}
+.wv::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.3);box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer}
+.wv::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.3);cursor:pointer}
+.wsw{display:flex;gap:6px;flex-wrap:wrap}.wsw:empty{display:none}
+.wsw button{width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);cursor:pointer;padding:0}
+.wrow{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:5px}
+.wrow input{min-width:0;height:28px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--fg);font:12px var(--mono);text-align:center;padding:0 2px;outline:0;-moz-appearance:textfield}
+.wrow input::-webkit-inner-spin-button{display:none}.wrow input:focus{border-color:var(--accent)}
+.wl{margin-top:-6px}.wl small{font:10px var(--mono);color:var(--faint);text-align:center}
+.wreset{justify-content:center}
+.col.cus{background:var(--c);position:relative}
+.col.cus::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from 90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);-webkit-mask:radial-gradient(circle,transparent 9px,#000 9.5px);mask:radial-gradient(circle,transparent 9px,#000 9.5px)}
 </style>
 </body></html>
