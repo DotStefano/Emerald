@@ -10,7 +10,9 @@ Es un solo archivo (`index.html`), sin servidor propio: los archivos viajan de G
 
 **Ver**
 - Markdown, con los enlaces internos de Obsidian (`[[nota]]`)
-- Imágenes, PDF, Excel y CSV
+- **PDF**: miniaturas, búsqueda de texto, zoom (Ctrl/⌘ + rueda), texto seleccionable y salto a página
+- **Imágenes**: zoom con la rueda, arrastrar para mover, rotar, tamaño real 1:1, pantalla completa y galería de la carpeta (← →)
+- Excel y CSV
 - Código (R, Python, LaTeX, JSON…) con colores de sintaxis
 - Google Docs, Sheets y Slides, como texto o tabla
 
@@ -36,6 +38,7 @@ La carpeta local se puede ver, pero no modificar.
 | Desplegar una carpeta en el árbol | Doble clic en la tarjeta, o en la flecha de la tarjeta |
 | Moverse por el diagrama | Arrastrar con el ratón y usar la rueda; zoom y encuadre abajo a la derecha |
 | Acciones de carpeta | Botones de la viñeta: nueva carpeta, nueva nota, subir, renombrar, papelera |
+| Ver un archivo a pantalla completa | Botón de ampliar, junto a la X del panel |
 | Acciones de archivo | Botones del panel: **Editar**, renombrar, papelera, **Drive** (abrir en Google Drive) |
 
 Docs, Sheets y Slides se editan en Google Drive.
