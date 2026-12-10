@@ -15,6 +15,9 @@ Es un solo archivo (`index.html`), sin servidor propio: los archivos viajan de G
 - Excel y CSV
 - **R Markdown y Quarto** (`.Rmd`, `.qmd`): cabecera con título, autor y fecha; cada chunk en su propio bloque con nombre, opciones (`echo=FALSE`, `eval=FALSE`…), número de líneas, botón de copiar y plegar. El R en línea (`` `r …` ``) se marca aparte.
 - **Scripts de R**: se dividen en bloques según las secciones de RStudio (`# Título ----`) o `# %%`
+- **BibTeX** (`.bib`): tabla de referencias con autores, año, título, revista y enlace al DOI; se busca y se ordena por columna, y clic en la clave copia `\cite{…}`.
+- **Notebooks de Jupyter** (`.ipynb`): celdas de texto y de código con sus salidas (texto, tablas, gráficos).
+- **HTML de knitr o Quarto**: la página se ve tal cual, aislada de Emerald, con un botón para ver el código.
 - Código (R, Python, LaTeX, JSON…) con colores de sintaxis
 - **Temas de código**: botón **Tema** en el panel del archivo (GitHub, Atom One, Monokai, Nord, Dracula, Solarized, Tokyo Night…). Se recuerda en ese navegador.
 - Google Docs, Sheets y Slides, como texto o tabla
@@ -73,6 +76,14 @@ La carpeta local se puede ver y personalizar, pero no modificar.
 | Ordenar o mover | Arrastra una fila: sobre otra fila la reordena, sobre una carpeta la mueve |
 | Ver un archivo a pantalla completa | Botón de ampliar, junto a la X del panel |
 | Acciones de archivo | Botones del panel: **Editar**, renombrar, papelera, **Drive** (abrir en Google Drive) |
+| Enlace directo | Botón de cadena en el panel del archivo o en la viñeta de la carpeta. Copia un enlace (`…#f=carpeta/archivo` o `#d=carpeta`) que abre Emerald justo ahí |
+| Recientes | Botón de reloj en la cabecera: los últimos archivos abiertos o editados. También aparecen en Buscar con el cuadro vacío |
+| Estado de una carpeta | En **Personalizar**: Borrador, En revisión, Enviado, Aceptado o Rechazado. Se ve en la tarjeta; para filtrar, escribe `@enviado` (o `estado:revision`) |
+| Diseño del diagrama | Menú **⋯** de la cabecera: árbol vertical, de izquierda a derecha o radial. Se recuerda en este navegador |
+| Exportar el diagrama | Menú **⋯** → **Imagen PNG** o **SVG** (el SVG se edita en Illustrator o Inkscape) |
+| Subir arrastrando | Suelta archivos del escritorio sobre una tarjeta de carpeta o una fila de la viñeta |
+| Historial de versiones | Botón de reloj en el panel del archivo: quién lo modificó y cuándo; las versiones anteriores de archivos subidos se pueden descargar |
+| Papelera | Menú **⋯** → **Papelera**: lo que borraste de esta carpeta en Drive, con **Restaurar** |
 
 Docs, Sheets y Slides se editan en Google Drive.
 
