@@ -241,9 +241,14 @@ foreignObject.tk .card:not(.root):not(.stack){border-color:var(--c);box-shadow:0
 #pop .it.dropb{box-shadow:inset 0 2px 0 var(--accent)}#pop .it.dropa{box-shadow:inset 0 -2px 0 var(--accent)}
 #pop .it.dropok{background:var(--sel);outline:1px dashed var(--accent)}
 .favw{position:relative}
-#favBtn{padding:0 10px;gap:5px}#favBtn #favN{font:500 12px var(--mono);color:var(--mut)}
-#favBtn.has svg{fill:#F5B301;stroke:#D99A00}#favBtn.has #favN{color:var(--fg)}
-#favMenu{right:0;left:auto;width:300px;max-height:60vh;overflow:auto}
+/* favorites: a button under the file-list button, on the canvas */
+#favW{position:absolute;left:16px;top:60px;z-index:4}
+#favBtn{position:relative;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--sh2);color:var(--fg2);display:grid;place-items:center;cursor:pointer;padding:0}
+#favBtn:hover{color:var(--fg);background:var(--hov)}
+#favBtn #favN{position:absolute;top:-6px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:var(--bg);font:600 10px/17px var(--mono);text-align:center;box-shadow:0 0 0 2px var(--canvas)}
+#favBtn:not(.has) #favN{display:none}
+#favBtn.has svg{fill:#F5B301;stroke:#D99A00}
+#favMenu{left:44px;right:auto;top:0;width:300px;max-height:60vh;overflow:auto}
 .menu{position:absolute;right:0;top:40px;width:300px;max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh3);padding:6px;display:none;z-index:20}
 .menu.on{display:block}
 .fv{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px;border-radius:8px;cursor:pointer;text-align:left;color:var(--fg)}

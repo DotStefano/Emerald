@@ -12,7 +12,7 @@ document.documentElement.innerHTML='<p style="font:14px system-ui,sans-serif;pad
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" id="hlCss" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
-<link rel="stylesheet" href="css/emerald.css?v=12">
+<link rel="stylesheet" href="css/emerald.css?v=13">
 </head><body>
 
 
@@ -27,7 +27,6 @@ document.documentElement.innerHTML='<p style="font:14px system-ui,sans-serif;pad
     <div><b><span class="wm" aria-label="Emerald"><svg class="wE" viewBox="0 0 28 26" aria-hidden="true"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15"/><circle class="rt" cx="3" cy="13" r="3.4"/><circle cx="24.3" cy="2.5" r="3.2"/><circle cx="21.3" cy="13" r="3.2"/><circle cx="24.3" cy="23.5" r="3.2"/></svg>merald</span><span class="wsub">Viz Folders</span><span class="wver" data-ver></span></b><small id="crumb">no folder</small></div></div>
   <span class="sp"></span>
   <button class="btn kbtn" id="kBtn" title="Search folders and files; with an empty box it shows recent files, favorites and deadlines"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search<kbd>Ctrl K</kbd></button>
-  <div class="favw" id="favW" hidden><button class="btn" id="favBtn" title="Favorite folders"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9z"/></svg><span id="favN"></span></button><div id="favMenu" class="menu"></div></div>
   <div class="favw" id="recW" hidden><button class="btn icon" id="recBtn" title="Recent files"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><div id="recMenu" class="menu" style="width:330px"></div></div>
   <button class="btn newb" id="newBtn" hidden title="Files other people changed since your last visit"><i></i><span></span></button>
   <span class="chip" id="dState"></span>
@@ -52,6 +51,7 @@ document.documentElement.innerHTML='<p style="font:14px system-ui,sans-serif;pad
 <div class="split" id="split"></div>
 <main id="main">
   <div id="diagram"><svg id="svg"><g id="vp"><g id="clusters"></g><g id="links"></g><g id="nlinks"></g><g id="nodes"></g><g id="sticky"></g><path id="nltmp"/></g></svg>
+    <div class="favw" id="favW" hidden><button id="favBtn" title="Favorite folders"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9z"/></svg><span id="favN"></span></button><div id="favMenu" class="menu"></div></div>
     <button id="listBtn" title="File list"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
     <div id="dfilter"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><input id="dfq" placeholder="Filter folders or #tag" list="tlist" autocomplete="off"><datalist id="tlist"></datalist><small id="dfn"></small><button id="dfx" title="Clear filter"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div id="pop"><div class="ph"></div><div class="pb"></div></div>
