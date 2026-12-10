@@ -1,5 +1,5 @@
-// ---------- Google Drive (API de Google, sin Claude) ----------
-// ⚙️ CONFIGURACIÓN: pega aquí el "ID de cliente" OAuth de tu proyecto de Google Cloud (ver README.md)
+// ---------- Google Drive (Google API, no Claude) ----------
+// ⚙️ SETUP: paste your Google Cloud project's OAuth "Client ID" here (see README.md)
 const CLIENT_ID = '635932702127-vjuscoapha0n5trcm04ld0t3nur3lvdt.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/drive', API='https://www.googleapis.com/drive/v3';
 const FOLDER='application/vnd.google-apps.folder', LS='visor.driveFolder';
@@ -28,12 +28,12 @@ async function gfetch(url,asBlob,opt={}){
 }
 function driveMsg(e){
   const c=e&&e.code||'';
-  if(c==='no_client')return 'Falta configurar el ID de cliente de Google (CLIENT_ID en index.html). Mira el README.';
-  if(c==='auth')return 'No se pudo iniciar sesión con Google ('+String(e.message||'')+'). Vuelve a pulsar «Google Drive».';
-  if(c==='http_403')return 'Google no dio permiso: '+String(e.message||'').slice(0,200);
-  if(c==='http_404')return 'No se encontró el archivo o la carpeta en Drive.';
-  if(c==='http_429'||c.startsWith('http_5'))return 'Google Drive no respondió. Intenta de nuevo en un momento.';
-  return 'Error con Drive'+(e&&e.message?': '+String(e.message).slice(0,200):'.');
+  if(c==='no_client')return 'The Google Client ID is not set (CLIENT_ID in js/drive.js). See the README.';
+  if(c==='auth')return 'Could not sign in to Google ('+String(e.message||'')+'). Click “Google Drive” again.';
+  if(c==='http_403')return 'Google denied permission: '+String(e.message||'').slice(0,200);
+  if(c==='http_404')return 'File or folder not found in Drive.';
+  if(c==='http_429'||c.startsWith('http_5'))return 'Google Drive did not respond. Try again in a moment.';
+  return 'Drive error'+(e&&e.message?': '+String(e.message).slice(0,200):'.');
 }
 const EXPORT={'application/vnd.google-apps.document':'text/plain','application/vnd.google-apps.spreadsheet':'text/csv','application/vnd.google-apps.presentation':'text/plain'};
 async function gDownload(d){
@@ -44,10 +44,10 @@ async function showDriveText(leaf){
   const v=$('#view'),d=leaf.drive;
   if(d.mime==='application/vnd.google-apps.spreadsheet')return showCsv(await (await gDownload(d)).text());
   if(EXPORT[d.mime]){const t=await (await gDownload(d)).text();
-    v.innerHTML='<p class="note">Vista de texto exportada desde Google.</p>';const art=document.createElement('article');art.className='md';art.innerHTML=marked.parse(esc(t));v.appendChild(art);return}
-  v.innerHTML='<div class="empty">Sin vista previa para este tipo de archivo.<p class="note">Usa «Abrir en Drive ↗» arriba.</p></div>';
+    v.innerHTML='<p class="note">Text view exported from Google.</p>';const art=document.createElement('article');art.className='md';art.innerHTML=marked.parse(esc(t));v.appendChild(art);return}
+  v.innerHTML='<div class="empty">No preview for this file type.<p class="note">Use the Drive ↗ button above.</p></div>';
 }
-// ---------- copia local de la estructura (carga instantánea) ----------
+// ---------- local copy of the structure (instant load) ----------
 const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open('emerald',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
   async get(k){try{const db=await this.open();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}},
   async set(k,v){try{const db=await this.open();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=res})}catch(e){}}};
@@ -55,7 +55,7 @@ let fromCache=false;
 function cacheDrive(){if(source==='drive'&&driveFolder&&lastItems)IDB.set('drive:'+driveFolder.id,{items:lastItems,meta:META,metaId,at:loadedAt.getTime()})}
 async function loadFromCache(folder){
   const c=await IDB.get('drive:'+folder.id);if(!c||!c.items)return false;
-  if(source==='drive'&&root)return false; // ya llegó la versión de Drive
+  if(source==='drive'&&root)return false; // the Drive version already arrived
   driveFolder=folder;buildDrive(folder,c.items);lastItems=c.items;
   source='drive';fromCache=true;loadedAt=new Date(c.at);
   META=c.meta||{folders:{},order:{}};metaId=c.metaId||null;META.folders=META.folders||{};META.order=META.order||{};META.notes=META.notes||[];applyCanvas();
@@ -64,9 +64,9 @@ async function loadFromCache(folder){
 function driveStatus(msg){
   const el=$('#dState');
   if(msg!=null){el.innerHTML=msg?`<span>${esc(msg)}</span>`:'';return}
-  el.innerHTML=source==='drive'&&driveFolder?`<span class="dot"></span><span>${esc(driveFolder.name)}${loadedAt?' · '+(fromCache?'copia de ':'')+loadedAt.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}):''}</span>`:'';
-  el.classList.toggle('stale',fromCache);el.title=fromCache?'Estructura guardada en este navegador. Pulsa «Actualizar» para traer los cambios de Drive.':'';
-  $('#dBtn').innerHTML=source==='drive'?ic('refresh',15)+'Actualizar':ic('cloud',15)+'Google Drive';
+  el.innerHTML=source==='drive'&&driveFolder?`<span class="dot"></span><span>${esc(driveFolder.name)}${loadedAt?' · '+(fromCache?'cached ':'')+loadedAt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}</span>`:'';
+  el.classList.toggle('stale',fromCache);el.title=fromCache?'Structure saved in this browser. Click “Refresh” to fetch changes from Drive.':'';
+  $('#dBtn').innerHTML=source==='drive'?ic('refresh',15)+'Refresh':ic('cloud',15)+'Google Drive';
 }
 const F='nextPageToken,files(id,name,mimeType,parents,size,webViewLink,modifiedTime,lastModifyingUser(displayName,me))';
 async function listChildren(id){
@@ -76,13 +76,13 @@ async function listChildren(id){
     out.push(...(r.files||[]));tok=r.nextPageToken||'';}while(tok);
   return out;
 }
-async function listAll(rootId){ // recorre carpeta por carpeta, 6 en paralelo
+async function listAll(rootId){ // walks folder by folder, 6 in parallel
   const all=[],queue=[rootId];let active=0,done=0;
   await new Promise((res,rej)=>{
     const next=()=>{ if(!queue.length&&!active)return res();
       while(active<6&&queue.length){const id=queue.shift();active++;
         listChildren(id).then(fs=>{for(const f of fs){all.push(f);if(f.mimeType===FOLDER)queue.push(f.id)}
-          done++;active--;driveStatus('Leyendo Drive… '+all.length+' elementos');next()}).catch(rej)}};
+          done++;active--;driveStatus('Reading Drive… '+all.length+' items');next()}).catch(rej)}};
     next();});
   return all.map(f=>({id:f.id,title:f.name,mimeType:f.mimeType,parentId:(f.parents||[])[0],fileSize:f.size,viewUrl:f.webViewLink,mtime:f.modifiedTime,by:(f.lastModifyingUser||{}).displayName,me:!!(f.lastModifyingUser||{}).me}));
 }
@@ -108,7 +108,7 @@ function buildDrive(folder,items){
     }
 }
 async function loadDrive(folder){
-  driveFolder=folder; driveStatus(source==='drive'&&root?'Actualizando…':'Conectando con Drive…');
+  driveFolder=folder; driveStatus(source==='drive'&&root?'Refreshing…':'Connecting to Drive…');
   try{
     const items=await listAll(folder.id);
     const keepOpen=source==='drive'&&!!root;
@@ -116,9 +116,9 @@ async function loadDrive(folder){
     source='drive'; fromCache=false; loadedAt=new Date(); await loadMeta(items); driveStatus(); cacheDrive();
     try{localStorage.setItem(LS,JSON.stringify(folder))}catch(e){}
     finishLoad(keepOpen);
-  }catch(e){if(fromCache){driveStatus();toast('No se pudo actualizar desde Drive: '+driveMsg(e))}else{driveStatus('');showDialog(driveMsg(e))}}
+  }catch(e){if(fromCache){driveStatus();toast('Could not refresh from Drive: '+driveMsg(e))}else{driveStatus('');showDialog(driveMsg(e))}}
 }
-function showDialog(msg){$('#dlg').classList.add('on');$('#dmsg').textContent=msg||'Busca la carpeta que quieres vincular. Queda guardada en este navegador.';$('#dres').innerHTML=''}
+function showDialog(msg){$('#dlg').classList.add('on');$('#dmsg').textContent=msg||'Search for the folder to link. It is remembered in this browser.';$('#dres').innerHTML=''}
 async function findFolders(name,exact){
   const n=name.replace(/\\/g,'').replace(/'/g,"\\'");
   const q=`mimeType = '${FOLDER}' and trashed = false`+(n?` and name ${exact?'=':'contains'} '${n}'`:'');
@@ -126,17 +126,17 @@ async function findFolders(name,exact){
   return r.files||[];
 }
 async function searchFolders(){
-  $('#dmsg').textContent='Buscando…';$('#dres').innerHTML='';
+  $('#dmsg').textContent='Searching…';$('#dres').innerHTML='';
   try{
     const fs=await findFolders($('#dq').value.trim());
-    $('#dmsg').textContent=fs.length?'Elige la carpeta:':'No encontré carpetas con ese nombre.';
+    $('#dmsg').textContent=fs.length?'Pick the folder:':'No folders with that name.';
     fs.forEach(f=>{const li=document.createElement('li');
       const a=document.createElement('span');a.style.cssText='display:flex;gap:10px;align-items:center';a.innerHTML=ic('folder',16)+'<span></span>';a.lastChild.textContent=f.name;
-      const s=document.createElement('small');s.textContent=f.modifiedTime?'modificada '+String(f.modifiedTime).slice(0,10):'';
+      const s=document.createElement('small');s.textContent=f.modifiedTime?'modified '+String(f.modifiedTime).slice(0,10):'';
       li.append(a,s);li.onclick=()=>{$('#dlg').classList.remove('on');loadDrive({id:f.id,name:f.name})};$('#dres').appendChild(li)});
   }catch(e){$('#dmsg').textContent=driveMsg(e)}
 }
-// Botón: conecta (requiere clic, por la ventana de Google) y abre la carpeta guardada, o la «Doctorado» si hay una sola
+// Button: connects (needs a click, for the Google popup) and opens the saved folder, or “Doctorado” if there is only one
 async function driveButton(){
   if(source==='drive'&&driveFolder)return loadDrive(driveFolder);
   let saved=null;try{saved=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
@@ -152,14 +152,14 @@ $('#dBtn').onclick=driveButton;$('#dBtn2').onclick=driveButton;
 $('#dgo').onclick=searchFolders;$('#dq').addEventListener('keydown',e=>{if(e.key==='Enter')searchFolders()});
 $('#dx').onclick=()=>$('#dlg').classList.remove('on');
 $('#dState').ondblclick=()=>showDialog();
-// ---------- Escritura en Drive ----------
+// ---------- Writing to Drive ----------
 const EDITABLE=/\.(md|txt|r|rmd|qmd|py|csv|tsv|json|tex|bib|ya?ml|sh|sql|js|css|html|canvas)$/i;
 const UP='https://www.googleapis.com/upload/drive/v3/files';
-function ask(title,value,okText){ // diálogo propio (el visor no usa prompt/confirm del navegador)
+function ask(title,value,okText){ // own dialog (the viewer doesn't use the browser's prompt/confirm)
   return new Promise(res=>{
     const d=$('#ask');d.querySelector('header').textContent=title;
     const inp=d.querySelector('input');inp.hidden=value==null;inp.value=value||'';
-    const ok=d.querySelector('[data-ok]');ok.textContent=okText||'Aceptar';
+    const ok=d.querySelector('[data-ok]');ok.textContent=okText||'OK';
     const done=v=>{d.classList.remove('on');ok.onclick=null;res(v)};
     ok.onclick=()=>done(value==null?true:inp.value.trim()||null);
     d.querySelector('[data-no]').onclick=()=>done(null);
@@ -171,25 +171,25 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');
 async function refreshDrive(){hidePop();await loadDrive(driveFolder)}
 async function writeOp(label,fn){
   try{driveStatus(label+'…');await fn();toast('✓ '+label);await refreshDrive()}
-  catch(e){driveStatus();toast('No se pudo: '+driveMsg(e))}
+  catch(e){driveStatus();toast('Failed: '+driveMsg(e))}
 }
 async function newFolder(n){
-  const name=await ask('Nueva carpeta dentro de «'+n.name+'»','');if(!name)return;
-  writeOp('Carpeta creada',()=>gfetch(`${API}/files?fields=id`,false,{method:'POST',json:1,body:JSON.stringify({name,mimeType:FOLDER,parents:[n.drive.id]})}));
+  const name=await ask('New folder inside “'+n.name+'”','');if(!name)return;
+  writeOp('Folder created',()=>gfetch(`${API}/files?fields=id`,false,{method:'POST',json:1,body:JSON.stringify({name,mimeType:FOLDER,parents:[n.drive.id]})}));
 }
 async function newNote(n){
-  let name=await ask('Nuevo archivo en «'+n.name+'» (nota.md, script.R, datos.csv…)','nota.md');if(!name)return;
+  let name=await ask('New file in “'+n.name+'” (note.md, script.R, data.csv…)','note.md');if(!name)return;
   if(!/\.\w+$/.test(name))name+='.md';
   const md=/\.md$/i.test(name),type=md?'text/markdown':'text/plain';
-  writeOp('Archivo creado',()=>multipart({name,parents:[n.drive.id],mimeType:type},new Blob([md?'# '+name.replace(/\.\w+$/,'')+'\n\n':''],{type})));
+  writeOp('File created',()=>multipart({name,parents:[n.drive.id],mimeType:type},new Blob([md?'# '+name.replace(/\.\w+$/,'')+'\n\n':''],{type})));
 }
 function multipart(meta,blob){
   const fd=new FormData();fd.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));fd.append('file',blob);
   return gfetch(`${UP}?uploadType=multipart&fields=id`,false,{method:'POST',body:fd});
 }
 function uploadFiles(n,fs){
-  writeOp(fs.length+(fs.length>1?' archivos subidos a ':' archivo subido a ')+n.name,async()=>{
-    for(let i=0;i<fs.length;i++){driveStatus('Subiendo '+(i+1)+'/'+fs.length+'…');await multipart({name:fs[i].name,parents:[n.drive.id]},fs[i])}});
+  writeOp(fs.length+(fs.length>1?' files uploaded to ':' file uploaded to ')+n.name,async()=>{
+    for(let i=0;i<fs.length;i++){driveStatus('Uploading '+(i+1)+'/'+fs.length+'…');await multipart({name:fs[i].name,parents:[n.drive.id]},fs[i])}});
 }
 function uploadTo(n){
   const inp=document.createElement('input');inp.type='file';inp.multiple=true;
@@ -197,34 +197,34 @@ function uploadTo(n){
   inp.click();
 }
 async function renameItem(x){
-  const name=await ask('Renombrar',x.name);if(!name||name===x.name)return;
-  writeOp('Renombrado',()=>gfetch(`${API}/files/${encodeURIComponent(x.drive.id)}?fields=id`,false,{method:'PATCH',json:1,body:JSON.stringify({name})}));
+  const name=await ask('Rename',x.name);if(!name||name===x.name)return;
+  writeOp('Renamed',()=>gfetch(`${API}/files/${encodeURIComponent(x.drive.id)}?fields=id`,false,{method:'PATCH',json:1,body:JSON.stringify({name})}));
 }
 async function trashItem(x){
-  const ok=await ask('¿Mover «'+x.name+'» a la papelera de Drive?'+(x.kids?' (con todo su contenido)':'')+' Se puede recuperar desde la papelera durante 30 días.',null,'Mover a la papelera');if(!ok)return;
+  const ok=await ask('Move “'+x.name+'” to the Drive trash?'+(x.kids?' (with everything inside)':'')+' It can be restored from the trash for 30 days.',null,'Move to trash');if(!ok)return;
   $('#pane').classList.remove('on');
-  writeOp('Movido a la papelera',()=>gfetch(`${API}/files/${encodeURIComponent(x.drive.id)}?fields=id`,false,{method:'PATCH',json:1,body:JSON.stringify({trashed:true})}));
+  writeOp('Moved to trash',()=>gfetch(`${API}/files/${encodeURIComponent(x.drive.id)}?fields=id`,false,{method:'PATCH',json:1,body:JSON.stringify({trashed:true})}));
 }
 async function editFile(leaf){
   resetView();
   const v=$('#view');let txt;
-  try{txt=await leafText(leaf)}catch(e){return toast('No se pudo: '+driveMsg(e))}
+  try{txt=await leafText(leaf)}catch(e){return toast('Failed: '+driveMsg(e))}
   v.innerHTML='';const wrap=document.createElement('div');wrap.className='editor';
   const ta=document.createElement('textarea');ta.value=txt;ta.spellcheck=false;
   const bar=document.createElement('div');bar.className='edbar';
-  bar.innerHTML='<button class="btn pri" data-s>'+ic('save',14)+'Guardar</button><button class="btn" data-c>Cancelar</button><span class="note" style="margin:0">Ctrl/⌘ + S para guardar</span>';
+  bar.innerHTML='<button class="btn pri" data-s>'+ic('save',14)+'Save</button><button class="btn" data-c>Cancel</button><span class="note" style="margin:0">Ctrl/⌘ + S to save</span>';
   wrap.append(bar,ta);v.appendChild(wrap);ta.focus();
   const save=async()=>{
-    try{driveStatus('Guardando…');
+    try{driveStatus('Saving…');
       await gfetch(`${UP}/${encodeURIComponent(leaf.drive.id)}?uploadType=media&fields=id,size`,false,{method:'PATCH',body:new Blob([ta.value],{type:leaf.drive.mime||'text/plain'})});
       blobCache.delete(leaf.drive.id);const u=urlCache.get(leaf.drive.id);if(u){URL.revokeObjectURL(u);urlCache.delete(leaf.drive.id)}
-      leaf.size=new Blob([ta.value]).size;driveStatus();toast('✓ Guardado en Drive');openFile(leaf);pushRecent(leaf,'editado');
-    }catch(e){driveStatus();toast('No se pudo: '+driveMsg(e))}
+      leaf.size=new Blob([ta.value]).size;driveStatus();toast('✓ Saved to Drive');openFile(leaf);pushRecent(leaf,'edited');
+    }catch(e){driveStatus();toast('Failed: '+driveMsg(e))}
   };
   bar.querySelector('[data-s]').onclick=save;bar.querySelector('[data-c]').onclick=()=>openFile(leaf);
   ta.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}
     if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('  ',s,ta.selectionEnd,'end')}});
 }
-// barra divisoria arrastrable
+// draggable splitter
 $('#split').addEventListener('pointerdown',e=>{const mv=ev=>document.getElementById('app').style.setProperty('--w',Math.max(200,Math.min(700,ev.clientX))+'px');
   addEventListener('pointermove',mv);addEventListener('pointerup',()=>removeEventListener('pointermove',mv),{once:true})});

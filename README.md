@@ -2,145 +2,147 @@
 
 **App:** <https://dotstefano.github.io/Emerald/>
 
-Emerald muestra una carpeta como un árbol jerárquico. Si haces clic en una carpeta, se abre una viñeta con su contenido; si haces clic en un archivo, se abre en un panel lateral. Puede leer una carpeta de Google Drive o una carpeta del computador.
+Emerald shows a folder as a hierarchical tree. Click a folder to open a popover with its contents; click a file to open it in a side panel. It reads a Google Drive folder or a folder on your computer.
 
-Es un solo archivo (`index.html`), sin servidor propio: los archivos viajan de Google, o de tu disco, directo al navegador.
+It is a static site with no server of its own: files travel from Google, or from your disk, straight to the browser.
 
-## Qué puede hacer
+## What it can do
 
-**Ver**
-- Markdown, con los enlaces internos de Obsidian (`[[nota]]`)
-- **PDF**: miniaturas, búsqueda de texto, zoom (Ctrl/⌘ + rueda), texto seleccionable y salto a página
-- **Imágenes**: zoom con la rueda, arrastrar para mover, rotar, tamaño real 1:1, pantalla completa y galería de la carpeta (← →)
-- Excel y CSV
-- **R Markdown y Quarto** (`.Rmd`, `.qmd`): cabecera con título, autor y fecha; cada chunk en su propio bloque con nombre, opciones (`echo=FALSE`, `eval=FALSE`…), número de líneas, botón de copiar y plegar. El R en línea (`` `r …` ``) se marca aparte.
-- **Scripts de R**: se dividen en bloques según las secciones de RStudio (`# Título ----`) o `# %%`
-- **Sweave** (`.Rnw`): el LaTeX se muestra como documento (secciones, negritas, listas, `\Sexpr{}`) y cada chunk `<<>>= … @` en su tarjeta de R; un botón cambia a la fuente LaTeX.
-- **BibTeX** (`.bib`): tabla de referencias con autores, año, título, revista y enlace al DOI; se busca y se ordena por columna, y clic en la clave copia `\cite{…}`.
-- **Notebooks de Jupyter** (`.ipynb`): celdas de texto y de código con sus salidas (texto, tablas, gráficos).
-- **HTML de knitr o Quarto**: la página se ve tal cual, aislada de Emerald, con un botón para ver el código.
-- Código (R, Python, LaTeX, JSON…) con colores de sintaxis
-- **Temas de código**: botón **Tema** en el panel del archivo (GitHub, Atom One, Monokai, Nord, Dracula, Solarized, Tokyo Night…). Se recuerda en ese navegador.
-- Google Docs, Sheets y Slides, como texto o tabla
+**View**
+- Markdown, with Obsidian internal links (`[[note]]`)
+- **PDF**: thumbnails, text search, zoom (Ctrl/⌘ + wheel), selectable text and jump to page
+- **Images**: wheel zoom, drag to pan, rotate, 1:1 actual size, full screen and a gallery of the folder (← →)
+- Excel and CSV
+- **R Markdown and Quarto** (`.Rmd`, `.qmd`): header with title, author and date; each chunk in its own block with its name, options (`echo=FALSE`, `eval=FALSE`…), line count, copy and fold buttons. Inline R (`` `r …` ``) is highlighted.
+- **R scripts**: split into blocks by RStudio sections (`# Title ----`) or `# %%`
+- **Sweave** (`.Rnw`): the LaTeX is shown as a document (sections, bold, lists, `\Sexpr{}`) and each `<<>>= … @` chunk as an R card; a button switches to the LaTeX source.
+- **BibTeX** (`.bib`): reference table with authors, year, title, journal and DOI link; searchable and sortable by column, and clicking a key copies `\cite{…}`.
+- **Jupyter notebooks** (`.ipynb`): text and code cells with their outputs (text, tables, plots).
+- **knitr or Quarto HTML**: the page is shown as is, sandboxed from Emerald, with a button to see the code.
+- Code (R, Python, LaTeX, JSON…) with syntax highlighting
+- **Code themes**: **Theme** button in the file panel (GitHub, Atom One, Monokai, Nord, Dracula, Solarized, Tokyo Night…). Remembered in that browser.
+- Google Docs, Sheets and Slides, as text or a table
 
-**Escribir** (solo en Google Drive)
-- Editar notas y scripts; se guarda con Ctrl/⌘+S
-- Crear carpetas y archivos de cualquier tipo (`.md`, `.R`, `.csv`…)
-- Mover archivos y carpetas arrastrándolos a otra carpeta
-- Subir archivos
-- Renombrar
-- Mover a la papelera. Nunca borra de forma definitiva: lo eliminado se recupera desde Drive durante 30 días.
+**Write** (Google Drive only)
+- Edit notes and scripts; save with Ctrl/⌘+S
+- Create folders and files of any type (`.md`, `.R`, `.csv`…)
+- Move files and folders by dragging them onto another folder
+- Upload files
+- Rename
+- Move to trash. Nothing is ever deleted for good: trashed items can be restored from Drive for 30 days.
 
-**Organizar**
-- **Filtro** arriba a la izquierda del diagrama: por nombre o por `#etiqueta`. Muestra solo las carpetas que coinciden y el camino hasta ellas.
-- **Tronco**: al abrir una carpeta o un archivo se resalta el camino desde la raíz y el resto se atenúa.
-- **Personalizar** (botón de paleta en la viñeta): emoji, color de la rama, etiquetas y grupo.
-- **Grupos**: las carpetas hermanas con el mismo grupo se dibujan juntas, dentro de un recuadro con su nombre.
-- **Favoritos**: estrella en la viñeta; aparecen en **Buscar** (Ctrl K) con el cuadro vacío.
-- **Botones +** al pasar el ratón sobre una tarjeta: el de abajo crea una subcarpeta, el de la derecha una carpeta al mismo nivel.
-- **Orden manual**: arrastra las filas de la viñeta para ordenarlas.
-- **Vista rápida**: al pasar el ratón sobre un archivo aparece una previsualización: imagen, primera página del PDF, Markdown, código, CSV, Excel o Docs/Sheets de Google. Se activa o desactiva en el menú **⋯** → Apariencia.
-- **Notas adhesivas**: doble clic en el lienzo, o el botón de nota abajo a la derecha. Se arrastran por la franja superior, se redimensionan desde la esquina y cambian de color.
-- **Color del lienzo**: botón de paleta abajo a la derecha, con rueda de color RGB (también para el color de las notas y de las carpetas).
+**Organize**
+- **Filter** at the top left of the diagram: by name or `#tag`. Shows only the matching folders and the path to them.
+- **Trunk**: opening a folder or file highlights the path from the root and dims the rest.
+- **Customize** (palette button in the popover): emoji, branch color, tags and group.
+- **Groups**: sibling folders in the same group are drawn together, inside a labelled box.
+- **Favorites**: star in the popover; they appear in **Search** (Ctrl K) when the box is empty.
+- **+ buttons** when hovering over a card: the bottom one creates a subfolder, the right one a folder at the same level.
+- **Manual order**: drag rows in the popover to reorder them.
+- **Quick look**: hovering over a file shows a preview: image, first PDF page, Markdown, code, CSV, Excel or Google Docs/Sheets. Toggle it in the **⋯** menu → Appearance.
+- **Sticky notes**: double-click the canvas, or the note button at the bottom right. Drag them by the top strip, resize from the corner, and change their color.
+- **Canvas color**: palette button at the bottom right, with an RGB color wheel (also used for note and folder colors).
 
-**Carga instantánea**: Emerald guarda en el navegador una copia de la estructura de carpetas (solo nombres y metadatos, no el contenido de los archivos). Al abrir la app el diagrama aparece al momento, con un punto ámbar y «copia de HH:MM»; **Actualizar** trae los cambios de Drive.
+**Instant load**: Emerald keeps a copy of the folder structure in the browser (names and metadata only, not file contents). When you open the app the diagram appears at once, with an amber dot and "cached HH:MM"; **Refresh** fetches the changes from Drive.
 
-La personalización se guarda en `.emerald.json` dentro de la carpeta raíz de Drive, así que se ve igual en cualquier PC. Con una carpeta local se guarda en el navegador.
+Customization is saved in `.emerald.json` inside the Drive root folder, so it looks the same on any computer. With a local folder it is saved in the browser.
 
-La carpeta local se puede ver y personalizar, pero no modificar.
+A local folder can be viewed and customized, but not modified.
 
-## Uso
+## Usage
 
-| Acción | Cómo |
+| Action | How |
 |---|---|
-| Conectar Drive | **Conectar Google Drive**. Abre la carpeta *Doctorado* si encuentra una sola con ese nombre; si no, te deja buscarla. La carpeta queda guardada en ese navegador. |
-| Abrir una carpeta del computador | **Carpeta local**, o el ícono del portátil arriba a la derecha |
-| Cambiar de carpeta de Drive | Doble clic en el nombre de la carpeta, arriba a la derecha |
-| Recargar desde Drive | **Actualizar** |
-| Tema claro u oscuro | Menú **⋯** → Apariencia: **Automático** (sigue al sistema), **Claro** u **Oscuro**. Se recuerda en ese navegador. |
-| Buscar en todo | **Buscar** en la cabecera, Ctrl K (⌘K en Mac) o `/`. Encuentra carpetas, archivos, `#etiquetas` y notas adhesivas; ↑ ↓ para moverse, ↵ para abrir. Vacía, muestra los próximos plazos y los favoritos. |
-| Fecha límite | En **Personalizar**: fecha y qué vence. La tarjeta muestra la cuenta atrás: ámbar a 14 días, roja a 3 días o vencida. |
-| Lista de archivos | Botón de lista arriba a la izquierda del lienzo: abre una viñeta flotante con el árbol de archivos; se puede ampliar o cerrar |
-| Centrar | Botón de mira abajo a la derecha: centra la carpeta seleccionada |
-| Minimapa | Abajo a la izquierda: todo el árbol en pequeño, con un recuadro que marca lo que estás viendo. Clic o arrastrar para moverte; rueda para hacer zoom. Se oculta con el botón de mapa. |
-| Ver qué hay en una carpeta | Clic en su tarjeta: se abre la viñeta |
-| Desplegar una carpeta en el árbol | Doble clic en la tarjeta, o en la flecha de la tarjeta |
-| Moverse por el diagrama | Arrastrar con el ratón y usar la rueda; zoom y encuadre abajo a la derecha |
-| Acciones de carpeta | Botones de la viñeta: nueva carpeta, nuevo archivo, subir, renombrar, papelera |
-| Filtrar | Escribe en **Filtrar carpetas**; `#etiqueta` busca por etiqueta. Esc lo borra. |
-| Ícono, color, etiquetas, grupo | Botón de paleta en la viñeta |
-| Favoritos | Estrella en la viñeta; aparecen en **Buscar** con el cuadro vacío |
-| Unir una nota a una carpeta | Botón de cadena en la franja superior de la nota, luego clic en la carpeta. Se dibuja una línea discontinua y la nota aparece en la viñeta de la carpeta. El mismo botón permite ir a la carpeta, cambiarla o separarla. |
-| Nota adhesiva | Doble clic en el lienzo vacío, o botón de nota abajo a la derecha |
-| Color del lienzo | Botón de paleta abajo a la derecha |
-| Ordenar o mover | Arrastra una fila: sobre otra fila la reordena, sobre una carpeta la mueve |
-| Ver un archivo a pantalla completa | Botón de ampliar, junto a la X del panel |
-| Acciones de archivo | Botones del panel: **Editar**, renombrar, papelera, **Drive** (abrir en Google Drive) |
-| Enlace directo | Botón de cadena en el panel del archivo o en la viñeta de la carpeta. Copia un enlace (`…#f=carpeta/archivo` o `#d=carpeta`) que abre Emerald justo ahí |
-| Recientes | **Buscar** con el cuadro vacío: los últimos archivos abiertos o editados |
-| Estado de una carpeta | En **Personalizar**: Borrador, En revisión, Enviado, Aceptado o Rechazado. Se ve en la tarjeta; para filtrar, escribe `@enviado` (o `estado:revision`) |
-| Diseño del diagrama | Menú **⋯** de la cabecera: árbol vertical o de izquierda a derecha. Se recuerda en este navegador |
-| Exportar el diagrama | Menú **⋯** → **Imagen PNG** o **SVG** (el SVG se edita en Illustrator o Inkscape) |
-| Subir arrastrando | Suelta archivos del escritorio sobre una tarjeta de carpeta o una fila de la viñeta |
-| Historial de versiones | Botón de reloj en el panel del archivo: quién lo modificó y cuándo; las versiones anteriores de archivos subidos se pueden descargar |
-| Papelera | Menú **⋯** → **Papelera**: lo que borraste de esta carpeta en Drive, con **Restaurar** |
-| Novedades | Botón verde **N novedades** en la cabecera, si otras personas cambiaron archivos desde tu última visita. Los archivos nuevos llevan un punto verde en el diagrama. **Marcar todo como visto** lo vacía |
-| Tablero por estado | Menú **⋯** → **Tablero por estado**: columnas Sin estado / Borrador / En revisión / Enviado / Aceptado / Rechazado. Arrastra una carpeta para cambiar su estado; clic para ir a ella |
-| Ver resultado | En un `.Rmd`, `.qmd`, `.Rnw`, `.tex` o `.ipynb`, si en la misma carpeta hay un `.html`, `.pdf` o `.docx` con el mismo nombre, el botón **Ver resultado** lo abre |
-| Teclado en el diagrama | Flechas: moverse entre carpetas · Enter: abrir la viñeta · Espacio: desplegar o plegar · Esc: cerrar |
-| Desplegar o plegar todo | Menú **⋯** → **Desplegar un nivel más** / **Plegar todo** |
+| Connect Drive | **Connect Google Drive**. Opens the *Doctorado* folder if it finds exactly one with that name; otherwise lets you search for it. The folder is remembered in that browser. |
+| Open a folder on your computer | **Local folder**, or the laptop icon at the top right |
+| Switch Drive folder | Double-click the folder name at the top right |
+| Reload from Drive | **Refresh** |
+| Light or dark theme | **⋯** menu → Appearance: **Automatic** (follows the system), **Light** or **Dark**. Remembered in that browser. |
+| Search everything | **Search** in the header, Ctrl K (⌘K on Mac) or `/`. Finds folders, files, `#tags` and sticky notes; ↑ ↓ to move, ↵ to open. When empty, it shows upcoming deadlines, recent files and favorites. |
+| Deadline | In **Customize**: date and what is due. The card shows a countdown: amber within 14 days, red within 3 days or overdue. |
+| File list | List button at the top left of the canvas: opens a floating panel with the file tree; it can be expanded or closed |
+| Center | Crosshair button at the bottom right: centers the selected folder |
+| Minimap | Bottom left: the whole tree in miniature, with a box marking what you are looking at. Click or drag to move; wheel to zoom. Hide it with the map button. |
+| See what is in a folder | Click its card: the popover opens |
+| Expand a folder in the tree | Double-click the card, or click its arrow |
+| Move around the diagram | Drag with the mouse and use the wheel; zoom and fit at the bottom right |
+| Folder actions | Popover buttons: new folder, new file, upload, rename, trash |
+| Filter | Type in **Filter folders**; `#tag` searches by tag. Esc clears it. |
+| Icon, color, tags, group | Palette button in the popover |
+| Favorites | Star in the popover; they appear in **Search** when the box is empty |
+| Attach a note to a folder | Chain button in the note's top strip, then click the folder. A dashed line is drawn and the note appears in the folder's popover. The same button lets you go to the folder, change it or detach. |
+| Sticky note | Double-click empty canvas, or the note button at the bottom right |
+| Canvas color | Palette button at the bottom right |
+| Reorder or move | Drag a row: onto another row to reorder, onto a folder to move |
+| View a file full width | Expand button next to the panel's X |
+| File actions | Panel buttons: **Edit**, rename, trash, **Drive** (open in Google Drive) |
+| Direct link | Chain button in the file panel or the folder popover. Copies a link (`…#f=folder/file` or `#d=folder`) that opens Emerald right there |
+| Recent | **Search** with an empty box: the last files opened or edited |
+| Folder status | In **Customize**: Draft, In review, Submitted, Accepted or Rejected. Shown on the card; to filter, type `@submitted` (or `status:review`) |
+| Diagram layout | Header **⋯** menu: vertical tree or left to right. Remembered in this browser |
+| Export the diagram | **⋯** menu → **PNG image** or **SVG** (the SVG is editable in Illustrator or Inkscape) |
+| Drag to upload | Drop files from the desktop onto a folder card or a popover row |
+| Version history | Clock button in the file panel: who changed it and when; earlier versions of uploaded files can be downloaded |
+| Trash | **⋯** menu → **Trash**: what you deleted from this folder in Drive, with **Restore** |
+| What's new | Green **N new** button in the header, when other people changed files since your last visit. New files get a green dot in the diagram. **Mark all as seen** clears it |
+| Status board | **⋯** menu → **Status board**: columns No status / Draft / In review / Submitted / Accepted / Rejected. Drag a folder to change its status; click to go to it |
+| View output | For an `.Rmd`, `.qmd`, `.Rnw`, `.tex` or `.ipynb`, if the same folder has an `.html`, `.pdf` or `.docx` with the same name, the **View output** button opens it |
+| Keyboard in the diagram | Arrows: move between folders · Enter: open the popover · Space: expand or collapse · Esc: close |
+| Expand or collapse all | **⋯** menu → **Expand one more level** / **Collapse all** |
 
-Docs, Sheets y Slides se editan en Google Drive.
+Docs, Sheets and Slides are edited in Google Drive.
 
-## Privacidad
+## Privacy
 
-- El repositorio solo contiene el código. Tus archivos siguen en tu Drive o en tu disco, con los mismos permisos de siempre.
-- La app de Google está en modo **Prueba**: solo pueden conectar su Drive las cuentas que agregaste como usuarios de prueba.
-- El permiso de acceso de Google queda guardado en la pestaña hasta que la cierras, o como máximo durante una hora. En un PC compartido, cierra la pestaña al terminar.
-- Google puede mostrar el aviso «Google no verificó esta app». Pulsa **Continuar**: la app es tuya.
+- The repository contains only code. Your files stay in your Drive or on your disk, with the same permissions as always.
+- The Google app is in **Testing** mode: only accounts added as test users can connect their Drive.
+- Google's access grant is kept in the tab until you close it, or for one hour at most. On a shared computer, close the tab when you are done.
+- Google may show the warning "Google hasn't verified this app". Click **Continue**: the app is yours.
 
-## Configuración de Google (ya hecha)
+## Google setup (already done)
 
-`index.html` ya trae el ID de cliente de este proyecto. Para montar tu propia copia:
+`js/drive.js` already holds this project's client ID. To run your own copy:
 
-1. En <https://console.cloud.google.com>, crea un proyecto.
-2. Entra en **APIs y servicios › Biblioteca** y habilita **Google Drive API**.
-3. En **Google Auth Platform**:
-   - **Branding:** nombre de la app y tu correo.
-   - **Audience:** *External*, en modo **Testing**. Agrega tu Gmail en *Test users*.
-4. En **Clients › Create client**:
-   - Tipo: **Web application**.
-   - **Authorized JavaScript origins:** `https://<tu-usuario>.github.io` y `http://localhost:8000`.
-5. Copia el **Client ID**. Luego, en `index.html`, reemplaza el valor de `const CLIENT_ID = '…';` por el tuyo.
-6. En GitHub, entra en **Settings › Pages › Deploy from a branch** y elige `main` y `/ (root)`.
+1. At <https://console.cloud.google.com>, create a project.
+2. Go to **APIs & Services › Library** and enable the **Google Drive API**.
+3. In **Google Auth Platform**:
+   - **Branding:** app name and your email.
+   - **Audience:** *External*, in **Testing** mode. Add your Gmail under *Test users*.
+4. In **Clients › Create client**:
+   - Type: **Web application**.
+   - **Authorized JavaScript origins:** `https://<your-user>.github.io` and `http://localhost:8000`.
+5. Copy the **Client ID**. Then, in `js/drive.js`, replace the value of `const CLIENT_ID = '…';` with yours.
+6. On GitHub, go to **Settings › Pages › Deploy from a branch** and choose `main` and `/ (root)`.
 
-El ID de cliente no es secreto: puede estar en un repositorio público.
+The client ID is not a secret: it can live in a public repository.
 
-El permiso completo de Drive (`auth/drive`) es «restringido». Para que cualquier persona pueda usar la app, habría que pasarla a *Production*, y Google exigiría una verificación con auditoría de seguridad. Para uso personal, el modo Testing es suficiente.
+Full Drive access (`auth/drive`) is a "restricted" scope. To let anyone use the app it would have to move to *Production*, and Google would require verification with a security audit. For personal use, Testing mode is enough.
 
-## Probar en local
+## Run locally
 
 ```bash
-cd carpeta-de-emerald
+cd emerald-folder
 python3 -m http.server 8000
-# abre http://localhost:8000
+# open http://localhost:8000
 ```
 
-Si abres `index.html` con doble clic (`file://`), Google bloquea el inicio de sesión.
+If you open `index.html` by double-clicking (`file://`), Google blocks sign-in.
 
-## Estructura del código
+## Code structure
 
 ```
-index.html          la página: cabecera, lienzo y paneles
-css/emerald.css     todos los estilos
-js/core.js          utilidades, íconos, carga de carpetas y apertura de archivos
-js/viewers.js       chunks de R, temas de código, PDF e imágenes
-js/diagram.js       el diagrama y la personalización de carpetas
-js/canvas.js        viñeta, notas, vista rápida, plazos, búsqueda, minimapa
-js/drive.js         lectura y escritura en Google Drive, copia local
-js/features.js      diseños, exportar, enlaces, recientes, estados, BibTeX, notebooks, historial, papelera
-js/extras.js        Sweave, ver resultado, novedades, tablero, teclado, menú ⋯
-js/init.js          arranque (va al final)
+index.html          the page: header, canvas and panels
+css/emerald.css     all styles
+js/core.js          helpers, icons, folder loading and opening files
+js/viewers.js       R chunks, code themes, PDF and images
+js/diagram.js       the diagram and folder customization
+js/canvas.js        popover, notes, quick look, deadlines, search, minimap
+js/drive.js         reading and writing Google Drive, local cache
+js/features.js      layouts, export, links, recent, status, BibTeX, notebooks, history, trash
+js/extras.js        Sweave, view output, what's new, board, keyboard, ⋯ menu
+js/init.js          startup (loads last)
 ```
 
-Los scripts se cargan en ese orden y comparten variables globales. Al cambiar un archivo, sube el número `?v=` en `index.html` para que los navegadores no usen la versión vieja.
+The scripts load in that order and share global variables. When you change a file, bump its `?v=` number in `index.html` so browsers don't keep the old version.
+
+Fonts: Geist and Geist Mono (Google Fonts).

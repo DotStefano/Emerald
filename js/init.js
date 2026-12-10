@@ -1,8 +1,8 @@
-// ---------- arranque: va al final, cuando ya está cargado todo lo demás ----------
+// ---------- startup: runs last, once everything else is loaded ----------
 setMode('dg');driveStatus();$('#wDrive').onclick=()=>driveButton();
-// al abrir: si la sesión de Google sigue activa en esta pestaña, carga directo
+// on open: if the Google session is still active in this tab, load right away
 (async()=>{let saved=null;try{saved=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
   if(!saved||!saved.id)return;
   const cached=await loadFromCache(saved);
   if(token)loadDrive(saved);
-  else if(!cached)driveStatus('Pulsa «Google Drive» para abrir «'+saved.name+'»');})();
+  else if(!cached)driveStatus('Click “Google Drive” to open “'+saved.name+'”');})();

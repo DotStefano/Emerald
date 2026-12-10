@@ -1,16 +1,16 @@
-// ---------- chunks de R con formato y temas de código ----------
-const HL_THEMES=[['auto','Automático (claro / oscuro)'],['github','GitHub'],['github-dark','GitHub Dark'],['github-dark-dimmed','GitHub Dimmed'],['atom-one-light','Atom One Light'],['atom-one-dark','Atom One Dark'],['xcode','Xcode'],['vs','Visual Studio'],['vs2015','VS 2015'],['stackoverflow-light','Stack Overflow'],['nord','Nord'],['monokai','Monokai'],['tokyo-night-light','Tokyo Night Light'],['tokyo-night-dark','Tokyo Night'],['base16/solarized-light','Solarized Light'],['base16/solarized-dark','Solarized Dark'],['base16/dracula','Dracula'],['base16/gruvbox-dark-medium','Gruvbox']];
+// ---------- formatted R chunks and code themes ----------
+const HL_THEMES=[['auto','Automatic (light / dark)'],['github','GitHub'],['github-dark','GitHub Dark'],['github-dark-dimmed','GitHub Dimmed'],['atom-one-light','Atom One Light'],['atom-one-dark','Atom One Dark'],['xcode','Xcode'],['vs','Visual Studio'],['vs2015','VS 2015'],['stackoverflow-light','Stack Overflow'],['nord','Nord'],['monokai','Monokai'],['tokyo-night-light','Tokyo Night Light'],['tokyo-night-dark','Tokyo Night'],['base16/solarized-light','Solarized Light'],['base16/solarized-dark','Solarized Dark'],['base16/dracula','Dracula'],['base16/gruvbox-dark-medium','Gruvbox']];
 let hlTheme=(()=>{try{return localStorage.getItem('emerald.hl')||'auto'}catch(e){return 'auto'}})();
 const isDark=()=>appTheme==='dark'||(appTheme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
 function applyHl(){const dark=isDark(),t=hlTheme==='auto'?(dark?'github-dark':'github'):hlTheme;
   $('#hlCss').href=`https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/${t}.min.css`}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{applyHl();themeIcon()});applyHl();
-// tema de la app: automático, claro u oscuro
-const TH=[['auto','Automático','Sigue el modo del sistema'],['light','Claro',''],['dark','Oscuro','']];
+// app theme: automatic, light or dark
+const TH=[['auto','Automatic','Follows the system setting'],['light','Light',''],['dark','Dark','']];
 const SUN='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   MOON='<svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
   AUTO='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
-function themeIcon(){$('#thBtn').innerHTML=appTheme==='auto'?AUTO:appTheme==='dark'?MOON:SUN;$('#thBtn').title='Tema: '+TH.find(t=>t[0]===appTheme)[1]}
+function themeIcon(){$('#thBtn').innerHTML=appTheme==='auto'?AUTO:appTheme==='dark'?MOON:SUN;$('#thBtn').title='Theme: '+TH.find(t=>t[0]===appTheme)[1]}
 function setTheme(t){appTheme=t;try{localStorage.setItem('emerald.theme',t)}catch(e){}
   if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;applyHl();themeIcon();if(root)drawDiagram(false)}
 $('#thBtn').onclick=()=>{const mn=$('#thMenu');if(!mn.classList.toggle('on'))return;
@@ -20,8 +20,8 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#thW'))$('#thM
 themeIcon();
 function themeButton(){
   const w=document.createElement('div');w.className='favw';
-  w.innerHTML=`<button class="btn" id="hlBtn" title="Tema del código">${ic('palette',14)}Tema</button><div class="menu" id="hlMenu"></div>`;
-  const mn=w.querySelector('.menu'),draw=()=>mn.innerHTML='<p class="mh">Tema del código</p>'+HL_THEMES.map(([k,n])=>`<button class="fv hlt${k===hlTheme?' on':''}" data-k="${k}"><span class="ck2">${k===hlTheme?'✓':''}</span><span>${n}</span></button>`).join('');
+  w.innerHTML=`<button class="btn" id="hlBtn" title="Code theme">${ic('palette',14)}Theme</button><div class="menu" id="hlMenu"></div>`;
+  const mn=w.querySelector('.menu'),draw=()=>mn.innerHTML='<p class="mh">Code theme</p>'+HL_THEMES.map(([k,n])=>`<button class="fv hlt${k===hlTheme?' on':''}" data-k="${k}"><span class="ck2">${k===hlTheme?'✓':''}</span><span>${n}</span></button>`).join('');
   w.querySelector('#hlBtn').onclick=()=>{draw();mn.classList.toggle('on')};
   mn.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;hlTheme=b.dataset.k;try{localStorage.setItem('emerald.hl',hlTheme)}catch(_){}applyHl();draw()});
   document.addEventListener('pointerdown',function f(e){if(!w.isConnected)return document.removeEventListener('pointerdown',f);if(!w.contains(e.target))mn.classList.remove('on')});
@@ -31,7 +31,7 @@ function addThemeButton(){const a=document.querySelector('#bar .acts');if(a&&!a.
 const HL_LANG={r:'r',python:'python',py:'python',bash:'bash',sh:'bash',sql:'sql',julia:'julia',js:'javascript',css:'css',yaml:'yaml',stan:'cpp',cpp:'cpp',rcpp:'cpp',tex:'latex'};
 function hl(code,lang){const l=HL_LANG[(lang||'').toLowerCase()]||lang;try{return l&&hljs.getLanguage(l)?hljs.highlight(code,{language:l}).value:esc(code)}catch(e){return esc(code)}}
 function chunkHtml(lang,head,code,title){
-  // cabecera de knitr: {r nombre, echo=FALSE}; opciones de Quarto: líneas #| clave: valor
+  // knitr header: {r name, echo=FALSE}; Quarto options: #| key: value lines
   let label='',opts=[];
   const parts=(head||'').split(',').map(s=>s.trim()).filter(Boolean);
   if(parts[0]&&!parts[0].includes('='))label=parts.shift();
@@ -41,11 +41,11 @@ function chunkHtml(lang,head,code,title){
   code=lines.join('\n').replace(/\s+$/,'');
   const off=opts.some(o=>/^(eval)=(FALSE|F|false)$/.test(o));
   const chips=opts.map(o=>`<span class="cop${/=(FALSE|F|false)$/.test(o)?' no':''}">${esc(o)}</span>`).join('');
-  return `<figure class="chunk${off?' off':''}"><figcaption><span class="lg">${esc((lang||'code').toUpperCase())}</span>${title?`<b class="ttl2">${esc(title)}</b>`:label?`<b>${esc(label)}</b>`:''}<span class="chips">${chips}</span>${off?'<span class="cop no">no se ejecuta</span>':''}<span class="sp"></span><small>${code?code.split('\n').length:0} líneas</small><button class="cc" title="Copiar">${ic('copy',13)}</button><button class="cf" title="Plegar">${ic('chev',13)}</button></figcaption><pre class="code hljs"><code>${hl(code,lang)}</code></pre></figure>`;
+  return `<figure class="chunk${off?' off':''}"><figcaption><span class="lg">${esc((lang||'code').toUpperCase())}</span>${title?`<b class="ttl2">${esc(title)}</b>`:label?`<b>${esc(label)}</b>`:''}<span class="chips">${chips}</span>${off?'<span class="cop no">not run</span>':''}<span class="sp"></span><small>${code?code.split('\n').length:0} lines</small><button class="cc" title="Copy">${ic('copy',13)}</button><button class="cf" title="Fold">${ic('chev',13)}</button></figcaption><pre class="code hljs"><code>${hl(code,lang)}</code></pre></figure>`;
 }
 function wireChunks(v){
   v.querySelectorAll('.chunk').forEach(f=>{
-    f.querySelector('.cc').onclick=e=>{e.stopPropagation();navigator.clipboard.writeText(f.querySelector('code').innerText).then(()=>toast('Código copiado'))};
+    f.querySelector('.cc').onclick=e=>{e.stopPropagation();navigator.clipboard.writeText(f.querySelector('code').innerText).then(()=>toast('Code copied'))};
     f.querySelector('figcaption').onclick=()=>f.classList.toggle('fold');
   });
   addThemeButton();
@@ -55,7 +55,7 @@ function showRmd(src,leaf){
   src=src.replace(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/,(m,y)=>{y.split('\n').forEach(l=>{const k=l.match(/^(title|subtitle|author|date|output|format):\s*(.*)$/);if(k)meta[k[1]]=k[2].replace(/^["']|["']$/g,'')});return ''});
   const chunks=[];
   src=src.replace(/^[ \t]*(`{3,})[ \t]*\{(\w+)[ \t,]*([^}]*)\}[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*\1[ \t]*$/gm,(m,f,lang,head,code)=>{chunks.push(chunkHtml(lang,head,code));return `\n\n<div data-chunk="${chunks.length-1}"></div>\n\n`});
-  src=src.replace(/`r ([^`\n]+)`/g,(m,e)=>`<code class="inr" title="R en línea">${esc(e)}</code>`);
+  src=src.replace(/`r ([^`\n]+)`/g,(m,e)=>`<code class="inr" title="Inline R">${esc(e)}</code>`);
   showMd(src,leaf);
   const v=$('#view');
   v.querySelectorAll('[data-chunk]').forEach(d=>{d.outerHTML=chunks[+d.dataset.chunk]});
@@ -65,10 +65,10 @@ function showRmd(src,leaf){
   wireChunks(v);
 }
 function showRScript(txt){
-  // secciones de RStudio (# Título ----), de knitr::spin (## ---- nombre) o # %%
+  // RStudio sections (# Title ----), knitr::spin (## ---- name) or # %%
   const lines=txt.split('\n'),secs=[];let cur={title:'',lines:[]};
   for(const l of lines){const m=l.match(/^#+\s*(?:%%\s*)?(.*?)\s*(?:-{4,}|={4,}|#{4,})\s*$/)||l.match(/^#\s*%%\s*(.*)$/)||l.match(/^##\s*-{4}\s*(.*?)\s*-*\s*$/);
-    if(m){if(cur.lines.join('').trim()||cur.title)secs.push(cur);cur={title:(m[1]||'').replace(/-+$/,'').trim()||'Sección',lines:[]}}else cur.lines.push(l)}
+    if(m){if(cur.lines.join('').trim()||cur.title)secs.push(cur);cur={title:(m[1]||'').replace(/-+$/,'').trim()||'Section',lines:[]}}else cur.lines.push(l)}
   secs.push(cur);
   const v=$('#view');
   v.innerHTML=`<div class="rscript">${secs.filter(s=>s.title||s.lines.join('').trim()).map(s=>chunkHtml('r','',s.lines.join('\n').replace(/^\n+/,''),s.title)).join('')}</div>`;
@@ -82,7 +82,7 @@ function showMd(src,leaf){
   const v=$('#view');v.innerHTML=`<article class="md">${marked.parse(src)}</article>`;
   v.querySelectorAll('img').forEach(img=>{const s=img.dataset.k||img.getAttribute('src');if(s&&!/^(blob|data|https?):/.test(s)){const l=find(decodeURIComponent(s));if(l)leafUrl(l).then(u=>img.src=u).catch(()=>img.alt='⚠ '+img.alt)}});
   v.querySelectorAll('a').forEach(a=>{const h=a.getAttribute('href');if(h&&!/^(https?|mailto):/.test(h)&&!a.dataset.t)a.dataset.t=decodeURIComponent(h);if(/^https?:/.test(h||''))a.target='_blank'});
-  v.querySelectorAll('a[data-t]').forEach(a=>{a.classList.add('wl');a.removeAttribute('href');a.onclick=()=>{const l=find(a.dataset.t);l?openFile(l):a.title='No encontrado'}});
+  v.querySelectorAll('a[data-t]').forEach(a=>{a.classList.add('wl');a.removeAttribute('href');a.onclick=()=>{const l=find(a.dataset.t);l?openFile(l):a.title='Not found'}});
   v.querySelectorAll('pre code').forEach(c=>{hljs.highlightElement(c);c.parentNode.classList.add('hljs')});
   if(v.querySelector('pre'))addThemeButton();
 }
@@ -90,17 +90,17 @@ function table(rows){
   rows=rows.slice(0,1000);const h=rows[0]||[];
   return `<table class="grid"><thead><tr>${h.map(c=>`<th>${esc(String(c??''))}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map(c=>`<td title="${esc(String(c??''))}">${esc(String(c??''))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
-function showCsv(t){const r=Papa.parse(t.trim(),{skipEmptyLines:true}).data;$('#view').innerHTML=`<p class="note">${r.length-1} filas${r.length>1000?' (se muestran 999)':''}</p>`+table(r)}
+function showCsv(t){const r=Papa.parse(t.trim(),{skipEmptyLines:true}).data;$('#view').innerHTML=`<p class="note">${r.length-1} rows${r.length>1000?' (showing 999)':''}</p>`+table(r)}
 async function showXlsx(buf){
   const wb=XLSX.read(buf);const v=$('#view');
   const show=name=>{const r=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});
-    v.querySelector('#sh').innerHTML=`<p class="note">${r.length-1} filas${r.length>1000?' (se muestran 999)':''}</p>`+table(r);
+    v.querySelector('#sh').innerHTML=`<p class="note">${r.length-1} rows${r.length>1000?' (showing 999)':''}</p>`+table(r);
     v.querySelectorAll('.tabs .btn').forEach(b=>b.classList.toggle('pri',b.textContent===name))};
   v.innerHTML=`<div class="tabs">${wb.SheetNames.map(n=>`<button class="btn">${esc(n)}</button>`).join('')}</div><div id="sh"></div>`;
   v.querySelectorAll('.tabs .btn').forEach(b=>b.onclick=()=>show(b.textContent));show(wb.SheetNames[0]);
 }
-// ---------- lectores de PDF e imágenes ----------
-let viewer=null; // {keys(e)} del lector activo
+// ---------- PDF and image viewers ----------
+let viewer=null; // {keys(e)} of the active viewer
 function resetView(){const v=$('#view');v.classList.remove('vx');if(viewer&&viewer.stop)viewer.stop();viewer=null}
 function parentOf(leaf){let n=root;for(const p of leaf.path.split('/').slice(0,-1)){const k=n.kids.get(p);if(!k)break;n=k}return n}
 const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable;
@@ -113,12 +113,12 @@ async function showPdf(buf,leaf){
   const sizes=[];for(let i=1;i<=N;i++){const vp=(await pdf.getPage(i)).getViewport({scale:1});sizes.push([vp.width,vp.height])}
   v.classList.add('vx');
   v.innerHTML=`<div class="pv"><div class="vbar">
-    ${vbtn('side','side','Miniaturas')}<span class="vsep"></span>
-    ${vbtn('prev','left','Página anterior (←)')}<span class="pg"><input data-a="pg" value="1" inputmode="numeric" aria-label="Página"><span>/ ${N}</span></span>${vbtn('next','right','Página siguiente (→)')}
-    <span class="vsep"></span>${vbtn('out','minus','Alejar (−)')}<button class="btn ghost zl" data-a="fit" title="Ajustar al ancho (0)">100%</button>${vbtn('in','plus','Acercar (+)')}
+    ${vbtn('side','side','Thumbnails')}<span class="vsep"></span>
+    ${vbtn('prev','left','Previous page (←)')}<span class="pg"><input data-a="pg" value="1" inputmode="numeric" aria-label="Page"><span>/ ${N}</span></span>${vbtn('next','right','Next page (→)')}
+    <span class="vsep"></span>${vbtn('out','minus','Zoom out (−)')}<button class="btn ghost zl" data-a="fit" title="Fit width (0)">100%</button>${vbtn('in','plus','Zoom in (+)')}
     <span class="vsp"></span>
-    <label class="vsearch">${ic('search',14)}<input data-a="q" placeholder="Buscar en el PDF" type="search"><small data-a="hits"></small></label>
-    ${vbtn('dl','down','Descargar')}</div>
+    <label class="vsearch">${ic('search',14)}<input data-a="q" placeholder="Search the PDF" type="search"><small data-a="hits"></small></label>
+    ${vbtn('dl','down','Download')}</div>
     <div class="pbody"><div class="thumbs" hidden></div><div class="pages"></div></div></div>`;
   const P=v.querySelector('.pages'),T=v.querySelector('.thumbs'),q=s=>v.querySelector(`[data-a=${s}]`);
   let scale=1,fit=true,cur=1,texts=[],query='',hitPages=[],dead=false;
@@ -148,22 +148,22 @@ async function showPdf(buf,leaf){
     T.querySelectorAll('.tb').forEach(t=>t.classList.toggle('on',+t.dataset.n===i));const t=T.querySelector(`.tb[data-n="${i}"]`);if(t&&!T.hidden)t.scrollIntoView({block:'nearest'})}
   P.addEventListener('scroll',()=>{const y=P.scrollTop+P.clientHeight/3;let i=1;for(const p of pages){if(p.el.offsetTop<=y)i=+p.el.dataset.n;else break}setCur(i)},{passive:true});
   P.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1)}},{passive:false});
-  // miniaturas
+  // thumbnails
   let thumbsBuilt=false;
   function buildThumbs(){thumbsBuilt=true;const tio=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting||e.target.dataset.ok)return;e.target.dataset.ok=1;
       const n=+e.target.dataset.n,pg=await pdf.getPage(n),vp=pg.getViewport({scale:110/sizes[n-1][0]*(devicePixelRatio||1)}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
       await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;e.target.prepend(c)}),{root:T,rootMargin:'300px'});
     sizes.forEach((s,i)=>{const t=document.createElement('div');t.className='tb'+(i+1===cur?' on':'');t.dataset.n=i+1;t.innerHTML=`<span>${i+1}</span>`;t.style.aspectRatio=s[0]+'/'+s[1];t.onclick=()=>go(i+1);T.appendChild(t);tio.observe(t)})}
-  // búsqueda
+  // search
   function mark(i){const tl=pages[i-1].el.querySelector('.textLayer');tl.querySelectorAll('span').forEach(s=>s.classList.toggle('hit',!!query&&s.textContent.toLowerCase().includes(query)))}
   let qt;q('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(search,250)});
   q('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const nx=hitPages.find(p=>p>cur)||hitPages[0];if(nx)go(nx)}if(e.key==='Escape'){q('q').value='';search()}});
   async function search(){query=q('q').value.trim().toLowerCase();hitPages=[];let total=0;
     if(query){q('hits').textContent='…';for(let i=1;i<=N;i++){const t=(await text(i)).items.map(x=>x.str).join(' ').toLowerCase();let k=0,j=-1;while((j=t.indexOf(query,j+1))>=0)k++;if(k){hitPages.push(i);total+=k}}}
-    q('hits').textContent=query?(total?`${total} en ${hitPages.length} pág.`:'sin resultados'):'';
+    q('hits').textContent=query?(total?`${total} on ${hitPages.length} p.`:'no matches'):'';
     pages.forEach((p,i)=>{if(p.done)mark(i+1)});T.querySelectorAll('.tb').forEach(t=>t.classList.toggle('hit',hitPages.includes(+t.dataset.n)));
     if(hitPages.length&&!hitPages.includes(cur))go(hitPages.find(p=>p>cur)||hitPages[0])}
-  // botones
+  // buttons
   q('prev').onclick=()=>go(cur-1);q('next').onclick=()=>go(cur+1);
   q('in').onclick=()=>zoom(1.2);q('out').onclick=()=>zoom(1/1.2);q('fit').onclick=()=>{fit=true;redraw()};
   q('pg').addEventListener('change',()=>go(parseInt(q('pg').value)||1));q('pg').addEventListener('focus',()=>q('pg').select());
@@ -184,11 +184,11 @@ async function showImage(leaf){
   const v=$('#view'),sib=files(parentOf(leaf)).filter(f=>IMG.test(f.name)||/\.bmp$/i.test(f.name)),idx=Math.max(0,sib.indexOf(leaf));
   v.classList.add('vx');
   v.innerHTML=`<div class="iv"><div class="vbar">
-    ${sib.length>1?vbtn('prev','left','Anterior (←)')+`<span class="pg"><span>${idx+1} / ${sib.length}</span></span>`+vbtn('next','right','Siguiente (→)')+'<span class="vsep"></span>':''}
-    ${vbtn('out','minus','Alejar (−)')}<button class="btn ghost zl" data-a="fit" title="Ajustar (0)">100%</button>${vbtn('in','plus','Acercar (+)')}
-    <button class="btn ghost" data-a="one" title="Tamaño real (1)">1:1</button>${vbtn('rot','rotate','Rotar (R)')}
+    ${sib.length>1?vbtn('prev','left','Previous (←)')+`<span class="pg"><span>${idx+1} / ${sib.length}</span></span>`+vbtn('next','right','Next (→)')+'<span class="vsep"></span>':''}
+    ${vbtn('out','minus','Zoom out (−)')}<button class="btn ghost zl" data-a="fit" title="Fit (0)">100%</button>${vbtn('in','plus','Zoom in (+)')}
+    <button class="btn ghost" data-a="one" title="Actual size (1)">1:1</button>${vbtn('rot','rotate','Rotate (R)')}
     <span class="vsp"></span><small class="info" data-a="info"></small>
-    ${vbtn('bg','bg','Fondo de cuadros / liso')}${vbtn('full','full','Pantalla completa (F)')}${vbtn('dl','down','Descargar')}</div>
+    ${vbtn('bg','bg','Checkered / plain background')}${vbtn('full','full','Full screen (F)')}${vbtn('dl','down','Download')}</div>
     <div class="stage chk"><img alt="" draggable="false"></div>
     ${sib.length>1?`<div class="strip">${sib.map((f,i)=>`<button class="st${i===idx?' on':''}" data-i="${i}" title="${esc(f.name)}"></button>`).join('')}</div>`:''}</div>`;
   const S=v.querySelector('.stage'),img=S.querySelector('img'),q=s=>v.querySelector(`[data-a=${s}]`);
@@ -225,8 +225,8 @@ async function showImage(leaf){
   doFit();
 }
 
-function showCanvas(t){ // .canvas de Obsidian: lista de nodos enlazables
+function showCanvas(t){ // Obsidian .canvas: list of linkable nodes
   const j=JSON.parse(t);const v=$('#view');
-  v.innerHTML=`<article class="md"><h3>Canvas de Obsidian</h3><p class="note">${j.nodes.length} nodos · ${j.edges.length} conexiones</p><ul>${j.nodes.map(n=>n.file?`<li><a class="wl" data-t="${esc(n.file)}">${esc(n.file.split('/').pop())}</a></li>`:n.text?`<li>${esc(n.text.slice(0,120))}</li>`:'').join('')}</ul></article>`;
+  v.innerHTML=`<article class="md"><h3>Obsidian canvas</h3><p class="note">${j.nodes.length} nodes · ${j.edges.length} connections</p><ul>${j.nodes.map(n=>n.file?`<li><a class="wl" data-t="${esc(n.file)}">${esc(n.file.split('/').pop())}</a></li>`:n.text?`<li>${esc(n.text.slice(0,120))}</li>`:'').join('')}</ul></article>`;
   v.querySelectorAll('a[data-t]').forEach(a=>a.onclick=()=>{const l=find(a.dataset.t);l&&openFile(l)});
 }

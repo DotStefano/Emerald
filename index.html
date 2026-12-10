@@ -1,45 +1,45 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>var appTheme='auto';try{appTheme=localStorage.getItem('emerald.theme')||'auto';if(appTheme!=='auto')document.documentElement.dataset.theme=appTheme}catch(e){}</script>
 <title>Emerald · Viz Folders</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox=%220 0 32 32%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23111827%22/%3E%3Cg transform=%22translate%285.6 6.9%29 scale%28.7%29%22%3E%3Cpath d=%22M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%223%22 cy=%2213%22 r=%223.4%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2224.3%22 cy=%222.5%22 r=%223.2%22 fill=%22%2310B981%22/%3E%3Ccircle cx=%2221.3%22 cy=%2213%22 r=%223.2%22 fill=%22%2310B981%22/%3E%3Ccircle cx=%2224.3%22 cy=%2223.5%22 r=%223.2%22 fill=%22%2310B981%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox=%220 0 32 32%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23064E3B%22/%3E%3Cg transform=%22translate%285.6 6.9%29 scale%28.7%29%22%3E%3Cpath d=%22M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%223%22 cy=%2213%22 r=%223.4%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2224.3%22 cy=%222.5%22 r=%223.2%22 fill=%22%2334D399%22/%3E%3Ccircle cx=%2221.3%22 cy=%2213%22 r=%223.2%22 fill=%22%2334D399%22/%3E%3Ccircle cx=%2224.3%22 cy=%2223.5%22 r=%223.2%22 fill=%22%2334D399%22/%3E%3C/g%3E%3C/svg%3E">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" id="hlCss" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
-<link rel="stylesheet" href="css/emerald.css?v=4">
+<link rel="stylesheet" href="css/emerald.css?v=5">
 </head><body>
 
 
-<div id="dlg" class="modal"><div class="box"><header>Vincular una carpeta de Google Drive</header>
-  <div class="bd"><div style="display:flex;gap:6px"><input id="dq" type="search" value="Doctorado" placeholder="Nombre de la carpeta" style="flex:1"><button class="btn pri" id="dgo">Buscar</button><button class="btn icon ghost" id="dx" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+<div id="dlg" class="modal"><div class="box"><header>Link a Google Drive folder</header>
+  <div class="bd"><div style="display:flex;gap:6px"><input id="dq" type="search" value="Doctorado" placeholder="Folder name" style="flex:1"><button class="btn pri" id="dgo">Search</button><button class="btn icon ghost" id="dx" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="msg" id="dmsg"></div></div><ul id="dres"></ul></div></div>
-<div id="ask" class="modal"><div class="box"><header></header><div class="bd"><input></div><div class="r"><button class="btn" data-no>Cancelar</button><button class="btn pri" data-ok>Aceptar</button></div></div></div>
+<div id="ask" class="modal"><div class="box"><header></header><div class="bd"><input></div><div class="r"><button class="btn" data-no>Cancel</button><button class="btn pri" data-ok>OK</button></div></div></div>
 <div id="toast" role="status"></div>
 
 <header class="top">
-  <div class="brand"><div class="logo"><svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#111827"/><g transform="translate(5.6 6.9) scale(.7)"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="13" r="3.4" fill="#fff"/><circle cx="24.3" cy="2.5" r="3.2" fill="#10B981"/><circle cx="21.3" cy="13" r="3.2" fill="#10B981"/><circle cx="24.3" cy="23.5" r="3.2" fill="#10B981"/></g></svg></div>
-    <div><b><span class="wm" aria-label="Emerald"><svg class="wE" viewBox="0 0 28 26" aria-hidden="true"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15"/><circle class="rt" cx="3" cy="13" r="3.4"/><circle cx="24.3" cy="2.5" r="3.2"/><circle cx="21.3" cy="13" r="3.2"/><circle cx="24.3" cy="23.5" r="3.2"/></svg>merald</span><span class="wsub">Viz Folders</span></b><small id="crumb">sin carpeta</small></div></div>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#064E3B"/><g transform="translate(5.6 6.9) scale(.7)"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="13" r="3.4" fill="#fff"/><circle cx="24.3" cy="2.5" r="3.2" fill="#34D399"/><circle cx="21.3" cy="13" r="3.2" fill="#34D399"/><circle cx="24.3" cy="23.5" r="3.2" fill="#34D399"/></g></svg></div>
+    <div><b><span class="wm" aria-label="Emerald"><svg class="wE" viewBox="0 0 28 26" aria-hidden="true"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15"/><circle class="rt" cx="3" cy="13" r="3.4"/><circle cx="24.3" cy="2.5" r="3.2"/><circle cx="21.3" cy="13" r="3.2"/><circle cx="24.3" cy="23.5" r="3.2"/></svg>merald</span><span class="wsub">Viz Folders</span></b><small id="crumb">no folder</small></div></div>
   <span class="sp"></span>
-  <button class="btn kbtn" id="kBtn" title="Buscar carpetas y archivos; con el cuadro vacío muestra recientes, favoritos y plazos"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Buscar<kbd>Ctrl K</kbd></button>
-  <div class="favw" hidden><button class="btn" id="favBtn" title="Carpetas favoritas"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9z"/></svg>Favoritos<span id="favN"></span></button><div id="favMenu" class="menu"></div></div>
-  <div class="favw" id="recW" hidden><button class="btn icon" id="recBtn" title="Archivos recientes"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><div id="recMenu" class="menu" style="width:330px"></div></div>
-  <button class="btn newb" id="newBtn" hidden title="Archivos que otras personas cambiaron desde tu última visita"><i></i><span></span></button>
-  <span class="chip" id="dState" title="Doble clic: cambiar de carpeta"></span>
+  <button class="btn kbtn" id="kBtn" title="Search folders and files; with an empty box it shows recent files, favorites and deadlines"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search<kbd>Ctrl K</kbd></button>
+  <div class="favw" hidden><button class="btn" id="favBtn" title="Favorite folders"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9z"/></svg>Favorites<span id="favN"></span></button><div id="favMenu" class="menu"></div></div>
+  <div class="favw" id="recW" hidden><button class="btn icon" id="recBtn" title="Recent files"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button><div id="recMenu" class="menu" style="width:330px"></div></div>
+  <button class="btn newb" id="newBtn" hidden title="Files other people changed since your last visit"><i></i><span></span></button>
+  <span class="chip" id="dState" title="Double-click: switch folder"></span>
   <div class="favw" id="thW" hidden><button class="btn icon" id="thBtn"></button><div id="thMenu" class="menu" style="width:220px"></div></div>
   <button class="btn icon" id="qlBtn" hidden><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-  <div class="favw" id="moreW"><button class="btn icon" id="moreBtn" title="Diseño, exportar y papelera"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button><div id="moreMenu" class="menu" style="width:270px"></div></div>
+  <div class="favw" id="moreW"><button class="btn icon" id="moreBtn" title="Layout, export and trash"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button><div id="moreMenu" class="menu" style="width:270px"></div></div>
   <button class="btn" id="dBtn"></button>
-  <label class="btn icon" for="pick" title="Abrir una carpeta local"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></label>
+  <label class="btn icon" for="pick" title="Open a local folder"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></label>
 </header>
 <div class="app" id="app">
 <aside>
-  <div class="lsth"><b>Archivos</b><span class="sp"></span><button class="btn icon ghost" id="lstW" title="Ampliar"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><button class="btn icon ghost" id="lstX" title="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="lsth"><b>Files</b><span class="sp"></span><button class="btn icon ghost" id="lstW" title="Expand"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><button class="btn icon ghost" id="lstX" title="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="side-top">
-    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Filtrar archivos" type="search"></label>
-    <button class="btn icon" id="ex" title="Desplegar todo"><svg class="i" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></svg></button>
-    <button class="btn icon" id="co" title="Plegar todo"><svg class="i" viewBox="0 0 24 24"><path d="m17 18-5-5-5 5M17 11l-5-5-5 5"/></svg></button>
+    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Filter files" type="search"></label>
+    <button class="btn icon" id="ex" title="Expand all"><svg class="i" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></svg></button>
+    <button class="btn icon" id="co" title="Collapse all"><svg class="i" viewBox="0 0 24 24"><path d="m17 18-5-5-5 5M17 11l-5-5-5 5"/></svg></button>
     <input id="pick" type="file" webkitdirectory multiple hidden><button id="dBtn2" hidden></button>
   </div>
   <div id="tree"></div>
@@ -47,29 +47,29 @@
 <div class="split" id="split"></div>
 <main id="main">
   <div id="diagram"><svg id="svg"><g id="vp"><g id="clusters"></g><g id="links"></g><g id="nlinks"></g><g id="nodes"></g><g id="sticky"></g><path id="nltmp"/></g></svg>
-    <button id="listBtn" title="Lista de archivos"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
-    <div id="dfilter"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><input id="dfq" placeholder="Filtrar carpetas o #etiqueta" list="tlist" autocomplete="off"><datalist id="tlist"></datalist><small id="dfn"></small><button id="dfx" title="Quitar filtro"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <button id="listBtn" title="File list"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+    <div id="dfilter"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><input id="dfq" placeholder="Filter folders or #tag" list="tlist" autocomplete="off"><datalist id="tlist"></datalist><small id="dfn"></small><button id="dfx" title="Clear filter"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div id="pop"><div class="ph"></div><div class="pb"></div></div>
     <span id="hint"></span>
-    <div id="mini"><svg width="210" height="136"><g id="miniG"><g class="ml" fill="none"></g><g class="mn"></g><g class="mt"></g></g><rect id="miniV"/></svg><button id="miniX" title="Ocultar minimapa"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div id="mini"><svg width="210" height="136"><g id="miniG"><g class="ml" fill="none"></g><g class="mn"></g><g class="mt"></g></g><rect id="miniV"/></svg><button id="miniX" title="Hide minimap"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div class="zoombox">
-      <button id="zNote" title="Nueva nota adhesiva (o doble clic en el lienzo)"><svg class="i" viewBox="0 0 24 24"><path d="M15 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/></svg></button>
-      <button id="zBg" title="Color del lienzo"><svg class="i" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.7-1.7h2A5.5 5.5 0 0 0 22 11c0-5-4.5-9-10-9z"/></svg></button><hr>
-      <button id="zCenter" title="Centrar en la carpeta seleccionada"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
-      <button id="zMini" title="Minimapa"><svg class="i" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></button><hr>
-      <button id="zIn" title="Acercar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-      <button id="zOut" title="Alejar"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><hr>
-      <button id="zFit" title="Encuadrar"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+      <button id="zNote" title="New sticky note (or double-click the canvas)"><svg class="i" viewBox="0 0 24 24"><path d="M15 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/></svg></button>
+      <button id="zBg" title="Canvas color"><svg class="i" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.7-1.7h2A5.5 5.5 0 0 0 22 11c0-5-4.5-9-10-9z"/></svg></button><hr>
+      <button id="zCenter" title="Center on the selected folder"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+      <button id="zMini" title="Minimap"><svg class="i" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></button><hr>
+      <button id="zIn" title="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="zOut" title="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><hr>
+      <button id="zFit" title="Fit to screen"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
     </div>
   </div>
   <div id="welcome"><div class="wbox">
-    <div class="logo"><svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#111827"/><g transform="translate(5.6 6.9) scale(.7)"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="13" r="3.4" fill="#fff"/><circle cx="24.3" cy="2.5" r="3.2" fill="#10B981"/><circle cx="21.3" cy="13" r="3.2" fill="#10B981"/><circle cx="24.3" cy="23.5" r="3.2" fill="#10B981"/></g></svg></div>
+    <div class="logo"><svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#064E3B"/><g transform="translate(5.6 6.9) scale(.7)"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="13" r="3.4" fill="#fff"/><circle cx="24.3" cy="2.5" r="3.2" fill="#34D399"/><circle cx="21.3" cy="13" r="3.2" fill="#34D399"/><circle cx="24.3" cy="23.5" r="3.2" fill="#34D399"/></g></svg></div>
     <h2><span class="wm" aria-label="Emerald"><svg class="wE" viewBox="0 0 28 26" aria-hidden="true"><path d="M21 2.5H13a4 4 0 0 0-4 4v13a4 4 0 0 0 4 4h8M3 13h15"/><circle class="rt" cx="3" cy="13" r="3.4"/><circle cx="24.3" cy="2.5" r="3.2"/><circle cx="21.3" cy="13" r="3.2"/><circle cx="24.3" cy="23.5" r="3.2"/></svg>merald</span></h2>
     <p class="wsub2">Viz Folders</p>
-    <p>Abre tu carpeta de Google Drive o una carpeta de este computador. Haz clic en una carpeta para ver qué contiene y en un archivo para leerlo.</p>
-    <div class="r"><button class="btn pri" id="wDrive"><svg class="i" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.78A6 6 0 0 0 4 12.5 4 4 0 0 0 7 19z"/></svg>Conectar Google Drive</button>
-      <label class="btn" for="pick"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>Carpeta local</label></div>
-    <div class="fine" id="wfine">Los archivos van de Google o de tu disco directo a tu navegador.</div>
+    <p>Open a Google Drive folder or a folder on this computer. Click a folder to see what is inside, and a file to read it.</p>
+    <div class="r"><button class="btn pri" id="wDrive"><svg class="i" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.78A6 6 0 0 0 4 12.5 4 4 0 0 0 7 19z"/></svg>Connect Google Drive</button>
+      <label class="btn" for="pick"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>Local folder</label></div>
+    <div class="fine" id="wfine">Files go straight from Google or your disk to your browser.</div>
   </div></div>
   <div id="pane">
   <div class="bar" id="bar"></div>
@@ -85,12 +85,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="js/core.js?v=1"></script>
-<script src="js/viewers.js?v=1"></script>
-<script src="js/diagram.js?v=1"></script>
-<script src="js/canvas.js?v=1"></script>
-<script src="js/drive.js?v=1"></script>
-<script src="js/features.js?v=1"></script>
-<script src="js/extras.js?v=1"></script>
-<script src="js/init.js?v=1"></script>
+<script src="js/core.js?v=2"></script>
+<script src="js/viewers.js?v=2"></script>
+<script src="js/diagram.js?v=2"></script>
+<script src="js/canvas.js?v=2"></script>
+<script src="js/drive.js?v=2"></script>
+<script src="js/features.js?v=2"></script>
+<script src="js/extras.js?v=2"></script>
+<script src="js/init.js?v=2"></script>
 </body></html>

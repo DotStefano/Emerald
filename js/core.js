@@ -39,12 +39,12 @@ function badge(leaf){
   const name=typeof leaf==='string'?leaf:leaf.name;const e=name.includes('.')?ext(name):'';
   return `<span class="ft" style="--t:${FT[e]||'#64748B'}">${esc((e||'file').slice(0,4))}</span>`;
 }
-const ICON=new Proxy({},{get:()=>''}); // compatibilidad
+const ICON=new Proxy({},{get:()=>''}); // compatibility
 const HIDE=n=>n.startsWith('.')||n==='node_modules';
 let root=null, byName=new Map(), selEl=null, urls=[];
 const ext=n=>(n.split('.').pop()||'').toLowerCase();
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const coll=new Intl.Collator('es',{numeric:true,sensitivity:'base'});
+const coll=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
 
 $('#pick').addEventListener('change',e=>loadFiles([...e.target.files]));
 function loadFiles(files){ if(!files.length)return;
@@ -66,7 +66,7 @@ function indexLeaf(leaf){
   byName.set(leaf.path.toLowerCase(),leaf); byName.set(leaf.path.toLowerCase().replace(/\.md$/,''),leaf);
 }
 function finishLoad(keepOpen){
-  if(!$('#view').innerHTML.trim())$('#view').innerHTML='<div class="empty">Elige un archivo para verlo aquí.</div>';
+  if(!$('#view').innerHTML.trim())$('#view').innerHTML='<div class="empty">Pick a file to view it here.</div>';
   $('#welcome').classList.add('off');$('#crumb').textContent=(source==='drive'?'Google Drive / ':'Local / ')+root.name;
   count(root); computeFilter(); render($('#q').value.trim()); if(!keepOpen){openSet=new Set(['']);trunk=null} favCount(); tagList();
   computeNews(); setMode('dg'); drawDiagram(!keepOpen);
@@ -104,7 +104,7 @@ function walk(n,fn){if(n.kids){fn(n);for(const k of n.kids.values())walk(k,fn)}}
 $('#ex').onclick=()=>{if(!root)return;const go=n=>{if(n.kids&&n.toggle){n.toggle(true);for(const k of n.kids.values())go(k)}};go(root)};
 $('#co').onclick=()=>{if(!root)return;walk(root,n=>n!==root&&n.toggle&&n.toggle(false))};
 
-function reveal(leaf){ // despliega las carpetas hasta el archivo
+function reveal(leaf){ // expands the folders down to the file
   const parts=leaf.path.split('/');let n=root;
   for(let i=0;i<parts.length-1;i++){n.toggle&&n.toggle(true);n=n.kids.get(parts[i]);if(n&&n.build)n.build()}
   n&&n.toggle&&n.toggle(true);
@@ -133,18 +133,18 @@ async function openFile(leaf){
   resetView(); if(root&&$('#app').classList.contains('dg'))setTrunk(parentOf(leaf));
   reveal(leaf); urls.forEach(URL.revokeObjectURL); urls=[];
   const e=ext(leaf.name),v=$('#view'),dv=leaf.drive;
-  const link=dv&&/^https:\/\//.test(dv.viewUrl||'')?`<a class="btn" href="${esc(dv.viewUrl)}" target="_blank" rel="noopener" title="Abrir en Google Drive">${ic('ext',14)}Drive</a>`:'';
-  $('#bar').innerHTML=`<button class="btn icon ghost" id="close" title="Cerrar">${ic('x')}</button><button class="btn icon ghost" id="wide" title="Ancho completo">${ic('full',15)}</button>${badge(leaf)}
+  const link=dv&&/^https:\/\//.test(dv.viewUrl||'')?`<a class="btn" href="${esc(dv.viewUrl)}" target="_blank" rel="noopener" title="Open in Google Drive">${ic('ext',14)}Drive</a>`:'';
+  $('#bar').innerHTML=`<button class="btn icon ghost" id="close" title="Close">${ic('x')}</button><button class="btn icon ghost" id="wide" title="Full width">${ic('full',15)}</button>${badge(leaf)}
     <div class="ttl"><b>${esc(leaf.name)}</b><small>${esc(leaf.path)}</small></div>
     <div class="acts"><span class="sz">${leaf.size!=null?kb(leaf.size):''}</span>
-    ${dv&&EDITABLE.test(leaf.name)?`<button class="btn" id="fEdit">${ic('pen',14)}Editar</button>`:''}
-    ${compiledOf(leaf)?`<button class="btn" id="fOut" title="Abrir ${esc(compiledOf(leaf).name)}">${ic('ext',14)}Ver resultado</button>`:''}<button class="btn icon ghost" id="fLnk" title="Copiar enlace directo">${ic('link',15)}</button>${dv?`<button class="btn icon ghost" id="fHist" title="Historial de versiones">${ic('clock',15)}</button>`:''}
-    ${dv?`<button class="btn icon ghost" id="fRen" title="Renombrar">${ic('ren')}</button><button class="btn icon ghost danger" id="fDel" title="Mover a la papelera">${ic('trash')}</button>`:''}${link}</div>`;
+    ${dv&&EDITABLE.test(leaf.name)?`<button class="btn" id="fEdit">${ic('pen',14)}Edit</button>`:''}
+    ${compiledOf(leaf)?`<button class="btn" id="fOut" title="Open ${esc(compiledOf(leaf).name)}">${ic('ext',14)}View output</button>`:''}<button class="btn icon ghost" id="fLnk" title="Copy direct link">${ic('link',15)}</button>${dv?`<button class="btn icon ghost" id="fHist" title="Version history">${ic('clock',15)}</button>`:''}
+    ${dv?`<button class="btn icon ghost" id="fRen" title="Rename">${ic('ren')}</button><button class="btn icon ghost danger" id="fDel" title="Move to trash">${ic('trash')}</button>`:''}${link}</div>`;
   $('#close').onclick=()=>{$('#pane').classList.remove('on','wide');setHash(null)}; $('#pane').classList.add('on');
   $('#wide').onclick=()=>$('#pane').classList.toggle('wide');
-  $('#fLnk').onclick=()=>copyLink(leaf);{const o=$('#fOut');if(o)o.onclick=()=>openFile(compiledOf(leaf))}if(dv)$('#fHist').onclick=()=>showHistory(leaf);setHash(leaf);pushRecent(leaf,'abierto');
+  $('#fLnk').onclick=()=>copyLink(leaf);{const o=$('#fOut');if(o)o.onclick=()=>openFile(compiledOf(leaf))}if(dv)$('#fHist').onclick=()=>showHistory(leaf);setHash(leaf);pushRecent(leaf,'opened');
   if(dv){const ed=$('#fEdit');if(ed)ed.onclick=()=>editFile(leaf);$('#fRen').onclick=()=>renameItem(leaf);$('#fDel').onclick=()=>trashItem(leaf)}
-  v.innerHTML='<p class="note">Cargando…</p>'; v.scrollTop=0;
+  v.innerHTML='<p class="note">Loading…</p>'; v.scrollTop=0;
   try{
     if(dv&&(GOOGLE_NATIVE.test(dv.mime)||['docx','doc','pptx','ppt','odt'].includes(e)))return showDriveText(leaf);
     if(['rmd','qmd','rmarkdown'].includes(e))return showRmd(await leafText(leaf),leaf);
@@ -158,15 +158,15 @@ async function openFile(leaf){
     if(e==='rnw'||e==='snw')return showRnw(await leafText(leaf),leaf);
     if(e==='ipynb')return showIpynb(await leafText(leaf));
     if(e==='html'||e==='htm')return showHtmlPage(await leafText(leaf));
-    if(leaf.size>3e6)return v.innerHTML='<p class="note">Archivo grande sin vista previa.</p>';
+    if(leaf.size>3e6)return v.innerHTML='<p class="note">Large file, no preview.</p>';
     const txt=await leafText(leaf);
-    if(/\u0000/.test(txt.slice(0,2000)))return v.innerHTML=`<div class="empty">Sin vista previa para .${esc(e)}<p class="note">Ábrelo en su programa.</p></div>`;
+    if(/\u0000/.test(txt.slice(0,2000)))return v.innerHTML=`<div class="empty">No preview for .${esc(e)}<p class="note">Open it in its own app.</p></div>`;
     if(e==='r')return showRScript(txt);
     const lang={r:'r',py:'python',json:'json',js:'javascript',sh:'bash',tex:'latex',yml:'yaml',yaml:'yaml',html:'xml',css:'css',sql:'sql'}[e];
     const html=lang&&hljs.getLanguage(lang)?hljs.highlight(txt,{language:lang}).value:esc(txt);
     v.innerHTML=`<pre class="code hljs"><code>${html}</code></pre>`;if(lang)addThemeButton();
   }catch(err){
-    v.innerHTML=`<p class="note">No se pudo mostrar: ${esc(err&&err.code?driveMsg(err):String(err))}</p>`}
+    v.innerHTML=`<p class="note">Could not display: ${esc(err&&err.code?driveMsg(err):String(err))}</p>`}
 }
 
 function find(name){const k=name.trim().toLowerCase().split('|')[0].split('#')[0];return byName.get(k)||byName.get(k.split('/').pop())}

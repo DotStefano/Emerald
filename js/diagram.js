@@ -1,11 +1,11 @@
-// ---------- Vista diagrama (árbol de arriba hacia abajo) ----------
+// ---------- Diagram view (top-down tree) ----------
 let openSet=new Set(['']), zoom, svgSel;
 const PAL=['#4F6BED','#8B5CF6','#D9467A','#E07A3F','#C99A1E','#2F9E6E','#1597A8','#6366F1','#B44FC2','#D64545','#5E9E32','#0F9488','#7C5AC7','#64748B'];
 const W=212, HF=56, HR=62;
 function setMode(m){
   $('#app').classList.toggle('dg',m==='dg');
   $('#pane').classList.remove('on');
-  $('#hint').textContent=m==='dg'?'clic: ver contenido · doble clic: desplegar · flechas: moverse · Enter: abrir · Espacio: desplegar · doble clic en el lienzo: nota':'';
+  $('#hint').textContent=m==='dg'?'click: contents · double-click: expand · arrows: move · Enter: open · Space: expand · double-click canvas: note':'';
   if(m==='dg'&&root)drawDiagram(false);
 }
 const subs=n=>sorted(n).filter(k=>k.kids), files=n=>sorted(n).filter(k=>!k.kids);
@@ -24,7 +24,7 @@ function shape(n,depth,color){
   return d;
 }
 function hOf(d){return d.data.kind==='stack'?Math.min(d.data.files.length,8)*22+(d.data.files.length>8?22:0)+12:(d.depth===0?HR:HF)}
-function elbow(sx,sy,tx,ty){ // conector en ángulo recto con esquinas redondeadas, como un organigrama
+function elbow(sx,sy,tx,ty){ // right-angle connector with rounded corners, like an org chart
   const my=sy+(ty-sy)/2,dx=tx-sx,s=Math.sign(dx),r=Math.min(10,Math.abs(dx)/2,(ty-sy)/4);
   if(Math.abs(dx)<1)return `M${sx},${sy}V${ty}`;
   return `M${sx},${sy}V${my-r}Q${sx},${my} ${sx+s*r},${my}H${tx-s*r}Q${tx},${my} ${tx},${my+r}V${ty}`;
@@ -36,7 +36,7 @@ function drawDiagram(fit){
       .on('zoom',e=>{d3.select('#vp').attr('transform',e.transform);if(e.sourceEvent)hidePop();miniView()});
     svgSel.call(zoom).on('dblclick.zoom',null).on('click.trunk',e=>{if(!e.target.closest('foreignObject'))setTrunk(null)})
       .on('dblclick.note',e=>{if(e.target.closest('foreignObject'))return;const [x,y]=d3.zoomTransform(svgSel.node()).invert(d3.pointer(e,svgSel.node()));addNote(x-100,y-20)})}
-  const h=d3.hierarchy(shape(root,0,'#0f172a'));
+  const h=d3.hierarchy(shape(root,0,'#064E3B'));
   layoutTree(h);
   d3.select('#links').selectAll('path').data(h.links(),l=>l.target.data.kind+(l.target.data.n.path))
     .join('path').attr('class','lk').style('stroke',l=>l.source.depth===0?'var(--line2)':l.target.data.color)
@@ -47,7 +47,7 @@ function drawDiagram(fit){
   g.each(function(d){
     const el=this, D=d.data, c=D.color;
     const key=[D.kind,isOpen(D.n),D.files?D.files.length:'',metaRev,filterQ,d.hh,c,NEWREV].join('|');
-    if(el._k===key)return; // no re-render si no cambió
+    if(el._k===key)return; // skip re-render if unchanged
     el._k=key;
     el.innerHTML='';
     const div=document.createElement('div');div.style.setProperty('--c',c);div.style.width=W+'px';div.style.height=d.hh+'px';
@@ -55,17 +55,17 @@ function drawDiagram(fit){
       div.className='card stack';
       const shown=D.files.slice(0,8);
       div.innerHTML=shown.map((f,i)=>`<div class="f${NEWSET.has(f)?' nw':''}" data-i="${i}" title="${esc(f.name)}">${badge(f)}<span>${esc(f.name)}</span></div>`).join('')+
-        (D.files.length>8?`<div class="f" data-more="1" style="color:var(--mut);font:11px var(--mono)">+ ${D.files.length-8} más</div>`:'');
+        (D.files.length>8?`<div class="f" data-more="1" style="color:var(--mut);font:11px var(--mono)">+ ${D.files.length-8} more</div>`:'');
       div.querySelectorAll('.f[data-i]').forEach(x=>{x.removeAttribute('title');quickLook(x,shown[+x.dataset.i]);x.onclick=e=>{e.stopPropagation();openFile(shown[+x.dataset.i])};if(shown[+x.dataset.i].drive)makeDraggable(x,shown[+x.dataset.i])});
       const more=div.querySelector('[data-more]');if(more)more.onclick=()=>listFolder(D.n);
     }else{
       const n=D.n,ns=subs(n).length,nf=files(n).length,op=isOpen(n),rd=readme(n),M=metaOf(n);
       div.className='card'+(d.depth===0?' root':'')+(op&&(ns||nf)?' open':'');
       const nm=n.name.replace(/^(\d+)_/,'$1 · ').replace(/_/g,' ');
-      const meta=[ns?ns+(ns>1?' carpetas':' carpeta'):'',nf?nf+(nf>1?' archivos':' archivo'):''].filter(Boolean).join(' · ')||'vacía';
+      const meta=[ns?ns+(ns>1?' folders':' folder'):'',nf?nf+(nf>1?' files':' file'):''].filter(Boolean).join(' · ')||'empty';
       const tg=(M.tags||[]).map(t=>'#'+t).join(' ');
       div.innerHTML=`<span class="ic">${M.icon?`<span class="emo">${esc(M.icon)}</span>`:ic(d.depth===0?'cap':'folder',17)}</span><span class="tx"><span class="nm" title="${esc(n.name)}">${M.fav?`<span class="star">${ic('star',11)}</span>`:''}${esc(nm)}</span><span class="m">${M.status?stHtml(M.status,'stp sm')+' ':''}${tg?`<span class="tgs">${esc(tg)}</span> · `:''}${meta}</span></span>
-        ${rd&&d.depth>0?`<button class="rd" title="Abrir README">${ic('book',15)}</button>`:''}${ns||nf?`<button class="tg" title="${op?'Plegar':'Desplegar'}">${ic('chev',15)}</button>`:''}`;
+        ${rd&&d.depth>0?`<button class="rd" title="Open README">${ic('book',15)}</button>`:''}${ns||nf?`<button class="tg" title="${op?'Collapse':'Expand'}">${ic('chev',15)}</button>`:''}`;
       const tog=()=>{op?closeDeep(n):openSet.add(n.path);hidePop();drawDiagram(false)};
       div.onclick=()=>showPop(n,div);
       div.ondblclick=e=>{e.preventDefault();if(ns||nf)tog()};
@@ -74,7 +74,7 @@ function drawDiagram(fit){
       dropTarget(div,n);fileDrop(div,()=>n);
       const wrap=document.createElement('div');wrap.className='cw';wrap.style.width=W+'px';wrap.style.height=d.hh+'px';wrap.appendChild(div);if(M.due)wrap.insertAdjacentHTML('beforeend',dueHtml(M));
       if(n.drive){
-        wrap.insertAdjacentHTML('beforeend',`<button class="add ad-d" title="Nueva subcarpeta">${ic('plus',13)}</button>`+(d.depth>0?`<button class="add ad-s" title="Nueva carpeta al mismo nivel">${ic('plus',13)}</button>`:''));
+        wrap.insertAdjacentHTML('beforeend',`<button class="add ad-d" title="New subfolder">${ic('plus',13)}</button>`+(d.depth>0?`<button class="add ad-s" title="New folder at the same level">${ic('plus',13)}</button>`:''));
         wrap.querySelector('.ad-d').onclick=e=>{e.stopPropagation();newFolder(n)};
         const s=wrap.querySelector('.ad-s');if(s)s.onclick=e=>{e.stopPropagation();newFolder(parentOf(n))};
       }
@@ -85,8 +85,8 @@ function drawDiagram(fit){
   lastH=h;drawClusters(h);paintTrunk();drawNotes();drawMini(h);
   if(fit)fitView(h);
 }
-// ---------- personalización: favoritos, ícono, color, etiquetas, grupos y orden ----------
-// Se guarda en .emerald.json dentro de la carpeta raíz de Drive (o en este navegador si es una carpeta local)
+// ---------- customization: favorites, icon, color, tags, groups and order ----------
+// Saved in .emerald.json inside the Drive root folder (or in this browser for a local folder)
 let META={folders:{},order:{}},metaId=null,metaRev=0,trunk=null,filterQ='',FVIS=new Set(),FMATCH=new Set(),dragX=null;
 const mkey=n=>n.drive?n.drive.id:'p:'+n.path;
 const metaOf=n=>META.folders[mkey(n)]||{};
@@ -113,7 +113,7 @@ function saveMeta(){clearTimeout(metaT);metaT=setTimeout(async()=>{
   try{
     if(metaId)await gfetch(`${UP}/${encodeURIComponent(metaId)}?uploadType=media&fields=id`,false,{method:'PATCH',body:blob(),headers:{'Content-Type':'application/json'}});
     else metaId=(await multipart({name:'.emerald.json',parents:[root.drive.id],mimeType:'application/json'},blob())).id;
-  }catch(e){toast('No se pudo guardar la personalización: '+driveMsg(e))}},600)}
+  }catch(e){toast('Could not save customization: '+driveMsg(e))}},600)}
 async function loadMeta(items){
   META={folders:{},order:{}};metaId=null;
   try{
@@ -126,7 +126,7 @@ async function loadMeta(items){
 }
 function folderIc(n,size){const m=metaOf(n);
   return m.icon?`<span class="emo" style="font-size:${size}px">${esc(m.icon)}</span>`:`<span class="fic" style="${m.color?'color:'+m.color:''}">${ic(n===root?'cap':'folder',size)}</span>`}
-// tronco: la carpeta elegida y todos sus ancestros
+// trunk: the chosen folder and all its ancestors
 function setTrunk(n){trunk=n||null;paintTrunk()}
 function ancestors(n){const s=new Set();let p=n;while(p){s.add(p);p=p===root?null:parentOf(p)}return s}
 function paintTrunk(){if(typeof drawMini==='function'&&lastH)setTimeout(()=>drawMini());
@@ -135,23 +135,23 @@ function paintTrunk(){if(typeof drawMini==='function'&&lastH)setTimeout(()=>draw
   d3.selectAll('#nodes foreignObject').classed('tk',d=>d.data.kind==='dir'?set.has(d.data.n):d.data.n===trunk);
   d3.selectAll('#links path').classed('tk',l=>l.target.data.kind==='dir'?set.has(l.target.data.n):l.target.data.n===trunk);
 }
-// filtro por nombre o #etiqueta
+// filter by name or #tag
 function computeFilter(){
   filterQ=$('#dfq').value.trim();FVIS=new Set();FMATCH=new Set();
   if(filterQ&&root){
     const toks=norm(filterQ).split(/\s+/).filter(Boolean);
-    const stOk=(m,t)=>{const k=t.replace(/^@|^estado:/,'');return !!m.status&&(norm(m.status).startsWith(k)||norm(stOf(m.status)[1]).replace(/\s/g,'').startsWith(k))};
+    const stOk=(m,t)=>{const k=t.replace(/^@|^(estado|status):/,'');return !!m.status&&(norm(m.status).startsWith(k)||norm(stOf(m.status)[1]).replace(/\s/g,'').startsWith(k)||norm(stOf(m.status)[1]).split(' ').some(w=>w.startsWith(k)))};
     walk(root,n=>{if(n===root)return;const m=metaOf(n),tags=(m.tags||[]).map(t=>'#'+norm(t)),nm=norm(n.name+' '+(m.cluster||''));
-      if(toks.every(t=>/^(@|estado:)/.test(t)?stOk(m,t):t.startsWith('#')?tags.some(x=>x.startsWith(t)):nm.includes(t)||tags.some(x=>x.includes(t)))){FMATCH.add(n);ancestors(n).forEach(a=>FVIS.add(a))}});
+      if(toks.every(t=>/^(@|estado:|status:)/.test(t)?stOk(m,t):t.startsWith('#')?tags.some(x=>x.startsWith(t)):nm.includes(t)||tags.some(x=>x.includes(t)))){FMATCH.add(n);ancestors(n).forEach(a=>FVIS.add(a))}});
     FVIS.add(root);
   }
-  $('#dfn').textContent=filterQ?FMATCH.size+(FMATCH.size===1?' carpeta':' carpetas'):'';
+  $('#dfn').textContent=filterQ?FMATCH.size+(FMATCH.size===1?' folder':' folders'):'';
   $('#dfilter').classList.toggle('on',!!filterQ);
 }
 function applyFilter(){computeFilter();hidePop();if(root)drawDiagram(true)}
 function setFilter(q){$('#dfq').value=q;if(!$('#app').classList.contains('dg'))setMode('dg');applyFilter()}
-function tagList(){$('#tlist').innerHTML=allTags().map(t=>`<option value="#${esc(t)}">`).join('')+STATUS.map(x=>`<option value="@${x[0]}">${x[1]}</option>`).join('')}
-// favoritos
+function tagList(){$('#tlist').innerHTML=allTags().map(t=>`<option value="#${esc(t)}">`).join('')+STATUS.map(x=>`<option value="@${x[1].toLowerCase().replace(/\s/g,'')}">${x[1]}</option>`).join('')}
+// favorites
 function favList(){const out=[];if(root)walk(root,n=>{if(metaOf(n).fav)out.push(n)});return out}
 function favCount(){const k=favList().length;$('#favN').textContent=k||''}
 function cardEl(n){const fo=[...document.querySelectorAll('#nodes foreignObject')].find(fo=>fo.__data__&&fo.__data__.data.kind==='dir'&&fo.__data__.data.n===n);return fo&&{fo,card:fo.querySelector('.card'),d:fo.__data__}}
@@ -165,7 +165,7 @@ function focusFolder(n,pop=true){
   if(pop)setTimeout(()=>{popFor=null;showPop(n,c.card)},430);
 }
 function reopenPop(n){popFor=null;const c=cardEl(n);if(c)showPop(n,c.card)}
-// grupos (clusters): los hermanos del mismo grupo van juntos y dentro de un recuadro
+// groups (clusters): siblings in the same group sit together inside a box
 const clusterOf=d=>d.data.kind==='dir'?(metaOf(d.data.n).cluster||''):'§';
 function clusterSort(list){const out=[],seen=new Set();
   for(const k of list){const c=metaOf(k).cluster;if(!c)out.push(k);else if(!seen.has(c)){seen.add(c);out.push(...list.filter(x=>metaOf(x).cluster===c))}}return out}
@@ -183,7 +183,7 @@ function drawClusters(h){
       g.select('text').attr('x',x0+12).attr('y',y0+14).style('fill',col).text(r.k.toUpperCase());
     });
 }
-// arrastrar: ordenar dentro de una carpeta o mover a otra carpeta
+// drag: reorder inside a folder or move to another folder
 function makeDraggable(el,item){
   el.draggable=true;
   el.addEventListener('dragstart',e=>{dragX=item;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',item.name);setTimeout(()=>el.classList.add('dragging'))});
@@ -191,12 +191,12 @@ function makeDraggable(el,item){
 }
 function clearDrop(){document.querySelectorAll('.dropok,.dropb,.dropa').forEach(x=>x.classList.remove('dropok','dropb','dropa'))}
 function canMove(x,to){return !!(x&&to&&to.kids&&x!==to&&parentOf(x)!==to&&!(x.kids&&(to.path+'/').startsWith(x.path+'/')))}
-function dropTarget(el,folder){ // una tarjeta o fila de carpeta que recibe archivos o carpetas
+function dropTarget(el,folder){ // a folder card or row that accepts files or folders
   el.addEventListener('dragover',e=>{if(!canMove(dragX,folder))return;e.preventDefault();e.dataTransfer.dropEffect='move';el.classList.add('dropok')});
   el.addEventListener('dragleave',()=>el.classList.remove('dropok'));
   el.addEventListener('drop',e=>{if(!canMove(dragX,folder))return;e.preventDefault();e.stopPropagation();const x=dragX;clearDrop();moveItem(x,folder)});
 }
-function sortTarget(el,n,item){ // fila de la viñeta: soltar otra del mismo tipo para reordenar
+function sortTarget(el,n,item){ // popover row: drop another of the same kind to reorder
   el.addEventListener('dragover',e=>{if(!dragX||dragX===item||parentOf(dragX)!==n||!!dragX.kids!==!!item.kids)return;e.preventDefault();
     const r=el.getBoundingClientRect(),after=e.clientY>r.top+r.height/2;el.classList.toggle('dropa',after);el.classList.toggle('dropb',!after)});
   el.addEventListener('dragleave',()=>el.classList.remove('dropa','dropb'));
@@ -211,32 +211,32 @@ function reorder(n,x,target,after){
   metaChanged();reopenPop(n);
 }
 async function moveItem(x,to){
-  if(!x.drive||!to.drive)return toast('Mover archivos solo funciona con Google Drive');
+  if(!x.drive||!to.drive)return toast('Moving files only works with Google Drive');
   const from=parentOf(x);
-  writeOp('Movido a «'+to.name+'»',()=>gfetch(`${API}/files/${encodeURIComponent(x.drive.id)}?addParents=${encodeURIComponent(to.drive.id)}&removeParents=${encodeURIComponent(from.drive.id)}&fields=id`,false,{method:'PATCH',json:1,body:'{}'}));
+  writeOp('Moved to “'+to.name+'”',()=>gfetch(`${API}/files/${encodeURIComponent(x.drive.id)}?addParents=${encodeURIComponent(to.drive.id)}&removeParents=${encodeURIComponent(from.drive.id)}&fields=id`,false,{method:'PATCH',json:1,body:'{}'}));
 }
-// diálogo de personalización
+// customization dialog
 const EMO=['📁','📂','🗂️','📚','📖','📝','✏️','📊','📈','🧪','🔬','🧬','🧫','💊','🩺','🏥','🎓','🏛️','💰','📅','✉️','💬','🎤','🖼️','💻','🐍','📦','⭐','🔥','✅','⚠️','🔒','🌍','💡','🎯','🧠','🗃️','🧾','📌','🚧'];
-const COLS=['#4F6BED','#059669','#0EA5E9','#8B5CF6','#D9467A','#E07A3F','#C99A1E','#D64545','#64748B','#111827'];
+const COLS=['#4F6BED','#059669','#0EA5E9','#8B5CF6','#D9467A','#E07A3F','#C99A1E','#D64545','#64748B','#064E3B'];
 function customize(n){
   const m=metaOf(n),box=document.createElement('div');box.className='modal on';box.id='cust';
-  box.innerHTML=`<div class="box" style="width:min(520px,94vw)"><header>Personalizar «${esc(n.name)}»</header><div class="bd">
-    <span class="lbl">Ícono</span><div class="emos">${['',...EMO].map(e=>`<button class="ep${(m.icon||'')===e?' on':''}" data-e="${e}" title="${e?e:'Sin ícono'}">${e||ic('x',14)}</button>`).join('')}</div>
-    <input data-k="icon" placeholder="…o pega cualquier emoji" value="${esc(m.icon||'')}" maxlength="12">
-    <span class="lbl">Color</span><div class="cols">${['',...COLS].map(c=>`<button class="col${(m.color||'')===c?' on':''}" data-c="${c}" style="--c:${c||'transparent'}" title="${c||'Automático'}"></button>`).join('')}<button class="col cus${m.color&&!COLS.includes(m.color)?' on':''}" style="--c:${m.color&&!COLS.includes(m.color)?m.color:'transparent'}" title="Elegir en la rueda de color"></button></div>
-    <span class="lbl">Estado</span><div class="sts">${[['','Sin estado','transparent'],...STATUS].map(([k,n,c])=>`<button class="stb${(m.status||'')===k?' on':''}" data-st="${k}" style="--s:${c}">${esc(n)}</button>`).join('')}</div>
-    <span class="lbl">Etiquetas</span><input data-k="tags" placeholder="#métodos #2026 #urgente" value="${esc((m.tags||[]).map(t=>'#'+t).join(' '))}">
-    <span class="lbl">Fecha límite</span><div class="drow"><input type="date" data-k="due" value="${esc(m.due||'')}"><input data-k="dueLabel" placeholder="Qué vence (ej.: Postulación ANID)" value="${esc(m.dueLabel||'')}"></div>
-    <span class="lbl">Grupo</span><input data-k="cluster" list="clist" placeholder="Ej.: Investigación (las carpetas hermanas del mismo grupo se dibujan juntas)" value="${esc(m.cluster||'')}">
+  box.innerHTML=`<div class="box" style="width:min(520px,94vw)"><header>Customize “${esc(n.name)}”</header><div class="bd">
+    <span class="lbl">Icon</span><div class="emos">${['',...EMO].map(e=>`<button class="ep${(m.icon||'')===e?' on':''}" data-e="${e}" title="${e?e:'No icon'}">${e||ic('x',14)}</button>`).join('')}</div>
+    <input data-k="icon" placeholder="…or paste any emoji" value="${esc(m.icon||'')}" maxlength="12">
+    <span class="lbl">Color</span><div class="cols">${['',...COLS].map(c=>`<button class="col${(m.color||'')===c?' on':''}" data-c="${c}" style="--c:${c||'transparent'}" title="${c||'Automatic'}"></button>`).join('')}<button class="col cus${m.color&&!COLS.includes(m.color)?' on':''}" style="--c:${m.color&&!COLS.includes(m.color)?m.color:'transparent'}" title="Pick from the color wheel"></button></div>
+    <span class="lbl">Status</span><div class="sts">${[['','No status','transparent'],...STATUS].map(([k,n,c])=>`<button class="stb${(m.status||'')===k?' on':''}" data-st="${k}" style="--s:${c}">${esc(n)}</button>`).join('')}</div>
+    <span class="lbl">Tags</span><input data-k="tags" placeholder="#methods #2026 #urgent" value="${esc((m.tags||[]).map(t=>'#'+t).join(' '))}">
+    <span class="lbl">Deadline</span><div class="drow"><input type="date" data-k="due" value="${esc(m.due||'')}"><input data-k="dueLabel" placeholder="What is due (e.g. ANID application)" value="${esc(m.dueLabel||'')}"></div>
+    <span class="lbl">Group</span><input data-k="cluster" list="clist" placeholder="E.g. Research (sibling folders in the same group are drawn together)" value="${esc(m.cluster||'')}">
     <datalist id="clist">${allClusters().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
-    <label class="ck"><input type="checkbox" data-k="fav"${m.fav?' checked':''}> En favoritos</label>
-    </div><div class="r"><button class="btn" data-no>Cancelar</button><button class="btn pri" data-ok>Guardar</button></div></div>`;
+    <label class="ck"><input type="checkbox" data-k="fav"${m.fav?' checked':''}> In favorites</label>
+    </div><div class="r"><button class="btn" data-no>Cancel</button><button class="btn pri" data-ok>Save</button></div></div>`;
   document.body.appendChild(box);
   const q=s=>box.querySelector(s);let color=m.color||'',status=m.status||'';
   box.querySelectorAll('.stb').forEach(b=>b.onclick=()=>{status=b.dataset.st;box.querySelectorAll('.stb').forEach(x=>x.classList.toggle('on',x===b))});
   box.querySelectorAll('.ep').forEach(b=>b.onclick=()=>{q('[data-k=icon]').value=b.dataset.e;box.querySelectorAll('.ep').forEach(x=>x.classList.toggle('on',x===b))});
   box.querySelectorAll('.col:not(.cus)').forEach(b=>b.onclick=()=>{color=b.dataset.c;box.querySelectorAll('.col').forEach(x=>x.classList.toggle('on',x===b))});
-  const cus=q('.col.cus');cus.onclick=()=>colorWheel(cus,color||'#059669',c=>{color=c;cus.style.setProperty('--c',c);box.querySelectorAll('.col').forEach(x=>x.classList.toggle('on',x===cus))},{title:'Color de la carpeta',left:1});
+  const cus=q('.col.cus');cus.onclick=()=>colorWheel(cus,color||'#059669',c=>{color=c;cus.style.setProperty('--c',c);box.querySelectorAll('.col').forEach(x=>x.classList.toggle('on',x===cus))},{title:'Folder color',left:1});
   const close=()=>box.remove();
   q('[data-no]').onclick=close;box.addEventListener('pointerdown',e=>{if(e.target===box&&!document.querySelector('.cwheel'))close()});
   q('[data-ok]').onclick=()=>{setMeta(n,{icon:q('[data-k=icon]').value.trim(),color,status,tags:parseTags(q('[data-k=tags]').value),cluster:q('[data-k=cluster]').value.trim(),due:q('[data-k=due]').value,dueLabel:q('[data-k=due]').value?q('[data-k=dueLabel]').value.trim():'',fav:q('[data-k=fav]').checked});close();reopenPop(n)};
@@ -245,7 +245,7 @@ function customize(n){
 }
 $('#favBtn').onclick=e=>{const mn=$('#favMenu');if(!mn.classList.toggle('on'))return;const L=favList();
   mn.innerHTML=L.length?L.map((n,i)=>`<button class="fv" data-i="${i}">${folderIc(n,16)}<span><b>${esc(n.name)}</b><small>${esc(root.name+'/'+(n.path.split('/').slice(0,-1).join('/')))}</small></span></button>`).join('')
-    :`<p class="note" style="padding:8px">${root?'Marca carpetas con la estrella de su viñeta para tenerlas aquí.':'Abre una carpeta primero.'}</p>`;
+    :`<p class="note" style="padding:8px">${root?'Star folders from their popover to keep them here.':'Open a folder first.'}</p>`;
   mn.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{mn.classList.remove('on');focusFolder(L[+b.dataset.i])})};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.favw'))$('#favMenu').classList.remove('on')});
 let fqT;$('#dfq').addEventListener('input',()=>{clearTimeout(fqT);fqT=setTimeout(applyFilter,200)});
