@@ -120,7 +120,6 @@ table.grid th{position:sticky;top:-24px;background:var(--hov);font-weight:600;co
 <header class="top">
   <div class="brand"><div class="logo"><svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#111827"/><path d="M12.5 7h7l3.5 3.5v11L19.5 25h-7L9 21.5v-11z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 11h4l1.5 1.5v7L18 21h-4l-1.5-1.5v-7z" fill="#10B981"/></svg></div>
     <div><b>Emerald</b><small id="crumb">sin carpeta</small></div></div>
-  <div class="seg" role="tablist"><button id="mDia" role="tab"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/></svg>Diagrama</button><button id="mList" role="tab"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Lista</button></div>
   <span class="sp"></span>
   <div class="favw"><button class="btn" id="favBtn" title="Carpetas favoritas"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9z"/></svg>Favoritos<span id="favN"></span></button><div id="favMenu" class="menu"></div></div>
   <span class="chip" id="dState" title="Doble clic: cambiar de carpeta"></span>
@@ -130,6 +129,7 @@ table.grid th{position:sticky;top:-24px;background:var(--hov);font-weight:600;co
 </header>
 <div class="app" id="app">
 <aside>
+  <div class="lsth"><b>Archivos</b><span class="sp"></span><button class="btn icon ghost" id="lstW" title="Ampliar"><svg class="i" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><button class="btn icon ghost" id="lstX" title="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="side-top">
     <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Filtrar archivos" type="search"></label>
     <button class="btn icon" id="ex" title="Desplegar todo"><svg class="i" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></svg></button>
@@ -211,12 +211,15 @@ table.grid th{position:sticky;top:-24px;background:var(--hov);font-weight:600;co
   .app.dg #pane.wide{width:100vw}
   </style>
   <div id="diagram"><svg id="svg"><g id="vp"><g id="clusters"></g><g id="links"></g><g id="nodes"></g><g id="sticky"></g></g></svg>
+    <button id="listBtn" title="Lista de archivos"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
     <div id="dfilter"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><input id="dfq" placeholder="Filtrar carpetas o #etiqueta" list="tlist" autocomplete="off"><datalist id="tlist"></datalist><small id="dfn"></small><button id="dfx" title="Quitar filtro"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div id="pop"><div class="ph"></div><div class="pb"></div></div>
     <span id="hint"></span>
     <div class="zoombox">
       <button id="zNote" title="Nueva nota adhesiva (o doble clic en el lienzo)"><svg class="i" viewBox="0 0 24 24"><path d="M15 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/></svg></button>
       <button id="zBg" title="Color del lienzo"><svg class="i" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.7-1.7h2A5.5 5.5 0 0 0 22 11c0-5-4.5-9-10-9z"/></svg></button><hr>
+      <button id="zCenter" title="Centrar en la carpeta seleccionada"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+      <button id="zLens" title="Lupa (rueda: aumento · Esc: salir)"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></button><hr>
       <button id="zIn" title="Acercar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <button id="zOut" title="Alejar"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><hr>
       <button id="zFit" title="Encuadrar"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
@@ -634,12 +637,10 @@ const PAL=['#4F6BED','#8B5CF6','#D9467A','#E07A3F','#C99A1E','#2F9E6E','#1597A8'
 const W=212, HF=56, HR=62;
 function setMode(m){
   $('#app').classList.toggle('dg',m==='dg');
-  $('#mDia').classList.toggle('on',m==='dg');$('#mList').classList.toggle('on',m!=='dg');
   $('#pane').classList.remove('on');
   $('#hint').textContent=m==='dg'?'clic: ver contenido · doble clic: desplegar · doble clic en el lienzo: nota · + al pasar el ratón: nueva carpeta':'';
   if(m==='dg'&&root)drawDiagram(false);
 }
-$('#mList').onclick=()=>setMode('list');$('#mDia').onclick=()=>setMode('dg');
 const subs=n=>sorted(n).filter(k=>k.kids), files=n=>sorted(n).filter(k=>!k.kids);
 const readme=n=>files(n).find(f=>/^readme.*\.md$/i.test(f.name)||f.name.toLowerCase()===n.name.toLowerCase()+'.md');
 const isOpen=n=>filterQ?FVIS.has(n)&&subs(n).some(k=>FVIS.has(k)):openSet.has(n.path);
@@ -1090,6 +1091,57 @@ function qlToggle(){qlOn=!qlOn;try{localStorage.setItem('emerald.ql',qlOn?'1':'0
 $('#qlBtn').onclick=qlToggle;$('#qlBtn').classList.toggle('on',qlOn);
 addEventListener('wheel',()=>{if(qlFor)qlHide()},{passive:true});
 
+// ---------- lista flotante, centrar y lupa ----------
+function setList(on){$('#app').classList.toggle('lst',on);$('#listBtn').classList.toggle('on',on);try{localStorage.setItem('emerald.list',on?'1':'0')}catch(e){}}
+$('#listBtn').onclick=()=>setList(!$('#app').classList.contains('lst'));
+$('#lstX').onclick=()=>setList(false);
+$('#lstW').onclick=()=>{const w=$('#app').classList.toggle('lstw');$('#lstW').title=w?'Reducir':'Ampliar'};
+try{if(localStorage.getItem('emerald.list')==='1')setList(true)}catch(e){}
+$('#zCenter').onclick=()=>{
+  if(!root||!svgSel)return;const n=trunk||popFor||root,c=cardEl(n);
+  if(!c){if(n!==root)focusFolder(n,false);return}
+  hidePop();setTrunk(n);
+  svgSel.transition().duration(450).call(zoom.translateTo,c.d.x,c.d.y+c.d.hh/2);
+  if(n===root&&!trunk)toast('Selecciona una carpeta para centrarla');
+};
+// lupa: una copia del diagrama, más grande, dentro de un círculo que sigue al ratón
+let lens=null;
+function lensOn(on){
+  $('#zLens').classList.toggle('on',on);$('#diagram').classList.toggle('lensing',on);
+  if(!on){if(lens){lens.obs.disconnect();lens.el.remove();lens=null}return}
+  const el=document.createElement('div');el.id='lens';
+  el.innerHTML='<svg width="100%" height="100%"><g class="lg"></g></svg><span class="lz"></span>';
+  $('#diagram').appendChild(el);
+  lens={el,g:el.querySelector('.lg'),Z:2.5,p:null,dirty:true};
+  lens.obs=new MutationObserver(()=>lens&&(lens.dirty=true));
+  lens.obs.observe($('#vp'),{subtree:true,childList:true,attributes:true,characterData:true});
+  el.querySelector('.lz').textContent='×'+lens.Z;
+}
+function lensCopy(){
+  const c=$('#vp').cloneNode(true);c.removeAttribute('id');c.removeAttribute('transform');
+  c.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+  c.querySelectorAll('.add,.sh button,.sr').forEach(x=>x.remove());
+  // las notas guardan su texto en el valor del textarea, que no se copia solo
+  const src=$('#vp').querySelectorAll('textarea'),dst=c.querySelectorAll('textarea');dst.forEach((t,i)=>t.textContent=src[i]?.value||'');
+  lens.g.replaceChildren(c);lens.dirty=false;
+}
+function lensMove(){
+  if(!lens||!lens.p)return;
+  if(lens.dirty)lensCopy();
+  const R=lens.el.offsetWidth/2,[px,py]=lens.p,t=d3.zoomTransform($('#svg')),[wx,wy]=t.invert([px,py]),k=t.k*lens.Z;
+  lens.el.style.left=px-R+'px';lens.el.style.top=py-R+'px';
+  lens.g.setAttribute('transform',`translate(${R-wx*k},${R-wy*k}) scale(${k})`);
+  lens.el.style.backgroundColor=getComputedStyle($('#diagram')).backgroundColor;
+}
+$('#diagram').addEventListener('pointermove',e=>{if(!lens)return;const r=$('#svg').getBoundingClientRect();
+  lens.p=[e.clientX-r.left,e.clientY-r.top];lens.el.classList.toggle('hid',!!e.target.closest('.zoombox,#dfilter,#listBtn,#pop,aside'));requestAnimationFrame(lensMove)});
+$('#diagram').addEventListener('pointerleave',()=>lens&&lens.el.classList.add('hid'));
+$('#diagram').addEventListener('wheel',e=>{if(!lens||e.target.closest('#pop,aside'))return;e.preventDefault();e.stopPropagation();
+  lens.Z=Math.round(Math.max(1.5,Math.min(8,lens.Z*(e.deltaY<0?1.15:1/1.15)))*10)/10;lens.el.querySelector('.lz').textContent='×'+lens.Z;lensMove()},{capture:true,passive:false});
+$('#zLens').onclick=()=>lensOn(!lens);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&lens)lensOn(false)});
+setInterval(()=>{if(lens&&lens.dirty&&lens.p)lensMove()},400);
+
 $('#zIn').onclick=()=>svgSel&&svgSel.transition().call(zoom.scaleBy,1.25);
 $('#zOut').onclick=()=>svgSel&&svgSel.transition().call(zoom.scaleBy,.8);
 $('#zFit').onclick=()=>root&&drawDiagram(true);
@@ -1368,7 +1420,7 @@ foreignObject.match .card{box-shadow:0 0 0 2px #F59E0B,var(--sh2)}
 foreignObject.tk .card:not(.root):not(.stack){border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 16%,transparent),var(--sh2)}
 .clr{fill-opacity:.06;stroke-opacity:.45;stroke-dasharray:5 4;stroke-width:1.2}
 .clt{font:600 10.5px var(--mono);letter-spacing:.08em}
-#dfilter{position:absolute;left:16px;top:16px;display:flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 11px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh2);z-index:3;color:var(--mut)}
+#dfilter{position:absolute;left:60px;top:16px;display:flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 11px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh2);z-index:3;color:var(--mut)}
 #dfilter input{border:0;background:transparent;outline:0;width:230px;font-size:13px;color:var(--fg)}
 #dfilter small{font:11px var(--mono);color:var(--faint);white-space:nowrap}
 #dfilter button{display:none;width:24px;height:24px;border:0;background:none;border-radius:6px;color:var(--faint);cursor:pointer;place-items:center}
@@ -1477,5 +1529,26 @@ foreignObject.tk .card:not(.root):not(.stack){border-color:var(--c);box-shadow:0
 .rmdh{border-bottom:1px solid var(--line);margin-bottom:1.2rem;padding-bottom:.8rem}.rmdh h1{margin:0 0 .2rem}.rmdh .sub{margin:0;color:var(--fg2);font-size:1.05em}.rmdh .mt{margin:.4rem 0 0;font:12px var(--mono);color:var(--mut)}
 #hlMenu{width:250px}#hlMenu .mh{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:6px 8px}
 #hlMenu .fv{padding:6px 8px;font-size:13px}#hlMenu .ck2{width:14px;color:var(--accent);font-weight:700}#hlMenu .fv.on{background:var(--sel)}
+</style>
+<style>
+/* lista flotante */
+#listBtn{position:absolute;left:16px;top:16px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--sh2);color:var(--fg2);display:grid;place-items:center;cursor:pointer;z-index:3}
+#listBtn:hover{color:var(--fg);background:var(--hov)}#listBtn.on{color:var(--accent);border-color:var(--accent)}
+.lsth{display:none}
+.app.dg aside{display:flex;position:fixed;left:16px;top:120px;bottom:16px;width:320px;z-index:6;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh3);overflow:hidden;
+  opacity:0;transform:translateY(-8px) scale(.98);transform-origin:top left;pointer-events:none;transition:opacity .16s,transform .16s,width .2s}
+.app.dg.lst aside{opacity:1;transform:none;pointer-events:auto}
+.app.dg.lstw aside{width:min(560px,calc(100vw - 32px))}
+.app.dg .lsth{display:flex;align-items:center;gap:4px;padding:10px 8px 0 14px}.lsth b{font-size:13px}.lsth .sp{flex:1}
+.app.dg aside .side-top{padding:8px 12px 10px}
+#tree{flex:1;overflow:auto}
+/* lupa */
+#zLens.on,#zCenter:active{color:var(--accent);background:var(--sel)}
+#lens{position:absolute;width:260px;height:260px;border-radius:50%;overflow:hidden;pointer-events:none;z-index:4;
+  border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line2),0 18px 40px -10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06)}
+#lens.hid{display:none}
+#lens svg{display:block}
+#lens .lz{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font:600 10.5px var(--mono);background:var(--panel);color:var(--fg2);padding:2px 7px;border-radius:999px;box-shadow:var(--sh1)}
+#diagram.lensing #svg{cursor:none}
 </style>
 </body></html>

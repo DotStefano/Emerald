@@ -51,7 +51,9 @@ La carpeta local se puede ver y personalizar, pero no modificar.
 | Abrir una carpeta del computador | **Carpeta local**, o el ícono del portátil arriba a la derecha |
 | Cambiar de carpeta de Drive | Doble clic en el nombre de la carpeta, arriba a la derecha |
 | Recargar desde Drive | **Actualizar** |
-| Cambiar de vista | **Diagrama** (árbol visual) o **Lista** (barra lateral) |
+| Lista de archivos | Botón de lista arriba a la izquierda del lienzo: abre una viñeta flotante con el árbol de archivos; se puede ampliar o cerrar |
+| Centrar | Botón de mira abajo a la derecha: centra la carpeta seleccionada |
+| Lupa | Botón de lupa abajo a la derecha: un círculo que amplía lo que hay bajo el ratón. La rueda cambia el aumento (×1,5 a ×8); Esc la cierra |
 | Ver qué hay en una carpeta | Clic en su tarjeta: se abre la viñeta |
 | Desplegar una carpeta en el árbol | Doble clic en la tarjeta, o en la flecha de la tarjeta |
 | Moverse por el diagrama | Arrastrar con el ratón y usar la rueda; zoom y encuadre abajo a la derecha |
