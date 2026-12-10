@@ -6,13 +6,30 @@ function applyHl(){const dark=isDark(),t=hlTheme==='auto'?(dark?'github-dark':'g
   $('#hlCss').href=`https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/${t}.min.css`}
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{applyHl();themeIcon()});applyHl();
 // app theme: automatic, light or dark
-const TH=[['auto','Automatic','Follows the system setting'],['light','Light',''],['dark','Dark','']];
+// [key, name, description, preview: canvas, folders, main folder, header]
+const TH=[['auto','Automatic','Light or dark, following the system',['#E3EAE6','#FFFFFF','#064E3B','#FFFFFF'],['#050807','#18231E','#10B981','#111915']],
+  ['light','Light','Soft green-grey canvas',['#E3EAE6','#FFFFFF','#064E3B','#FFFFFF']],
+  ['dark','Dark','Dark everywhere',['#050807','#18231E','#10B981','#111915']],
+  ['bw','Black & white','Black canvas, white folders, no colour',['#121212','#FFFFFF','#FFFFFF','#FFFFFF']],
+  ['green','Green & white','Green canvas, white folders',['#2E6A52','#FFFFFF','#0B3527','#FFFFFF']],
+  ['navy','Navy & white','Deep blue canvas, white folders',['#1C2841','#FFFFFF','#0B1222','#FFFFFF']],
+  ['slate','Slate & white','Grey-blue canvas, white folders',['#4A5568','#FFFFFF','#1E2530','#FFFFFF']],
+  ['sand','Sand & white','Warm beige canvas, white folders',['#E7DCC6','#FFFFFF','#5B4636','#FFFFFF']],
+  ['lavender','Lavender & white','Soft violet canvas, white folders',['#DCD5F3','#FFFFFF','#3F3290','#FFFFFF']]];
+const thName=k=>(TH.find(t=>t[0]===k)||TH[0])[1];
+function thPrev(t){const p=(a)=>`<span class="tpv" style="--cv:${a[0]};--cd:${a[1]};--rt:${a[2]};--ui:${a[3]}"><b></b><i class="r"></i><i></i><i></i><i></i></span>`;
+  return t[4]?`<span class="tpw">${p(t[3])}${p(t[4])}</span>`:p(t[3])}
+function showThemes(){
+  const m=modal('Theme',`<div class="thg">${TH.map(t=>`<button class="thc${t[0]===appTheme?' on':''}" data-k="${t[0]}">${thPrev(t)}<b>${t[1]}</b><small>${t[2]}</small></button>`).join('')}</div>
+    <p class="note">The theme is remembered in this browser. A canvas colour chosen with the palette button (bottom right) still wins for that folder.</p>`,640);
+  m.body.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.k);m.body.querySelectorAll('.thc').forEach(x=>x.classList.toggle('on',x===b))});
+}
 const SUN='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   MOON='<svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
   AUTO='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>';
-function themeIcon(){$('#thBtn').innerHTML=appTheme==='auto'?AUTO:appTheme==='dark'?MOON:SUN;$('#thBtn').title='Theme: '+TH.find(t=>t[0]===appTheme)[1]}
+function themeIcon(){$('#thBtn').innerHTML=appTheme==='auto'?AUTO:appTheme==='dark'?MOON:SUN;$('#thBtn').title='Theme: '+thName(appTheme)}
 function setTheme(t){appTheme=t;try{localStorage.setItem('emerald.theme',t)}catch(e){}
-  if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;applyHl();themeIcon();if(root)drawDiagram(false)}
+  if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;applyHl();themeIcon();applyCanvas();if(root)drawDiagram(false)}
 $('#thBtn').onclick=()=>{const mn=$('#thMenu');if(!mn.classList.toggle('on'))return;
   mn.innerHTML=TH.map(([k,n,s])=>`<button class="fv${k===appTheme?' on':''}" data-k="${k}">${k==='auto'?AUTO:k==='dark'?MOON:SUN}<span><b>${n}</b>${s?`<small>${s}</small>`:''}</span></button>`).join('');
   mn.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{mn.classList.remove('on');setTheme(b.dataset.k)})};

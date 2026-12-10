@@ -25,8 +25,8 @@ function setLayout(l){LAYOUT=l;try{localStorage.setItem('emerald.layout',l)}catc
 // ======================= PNG / SVG export =======================
 function exportSvg(){
   const h=lastH;if(!h)return null;
-  const cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();
-  const panel=v('--card'),fg=v('--fg'),mut=v('--mut'),line=v('--cardline'),line2=v('--line2'),acc=v('--acc'),onAcc=v('--bg');
+  const cs=getComputedStyle($('#diagram')),v=(k,d)=>cs.getPropertyValue(k).trim()||(d?v(d):''),bw=document.documentElement.dataset.theme==='bw';
+  const panel=v('--card'),fg=v('--fg'),mut=v('--mut'),line=v('--cardline'),line2=v('--rootlink','--line2'),acc=v('--rootbg','--acc'),onAcc=v('--rootfg','--bg');
   const bg=getComputedStyle($('#diagram')).backgroundColor;
   const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
@@ -38,9 +38,9 @@ function exportSvg(){
   let o=`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(w)}" height="${Math.ceil(ht)}" viewBox="${x0} ${y0} ${w} ${ht}"><rect x="${x0}" y="${y0}" width="${w}" height="${ht}" fill="${bg}"/>`;
   document.querySelectorAll('#clusters g').forEach(g=>{const r=g.querySelector('rect'),t=g.querySelector('text'),c=r.style.fill;
     o+=`<rect x="${r.getAttribute('x')}" y="${r.getAttribute('y')}" width="${r.getAttribute('width')}" height="${r.getAttribute('height')}" rx="14" fill="${c}" fill-opacity=".06" stroke="${c}" stroke-opacity=".45" stroke-dasharray="5 4"/><text x="${t.getAttribute('x')}" y="${t.getAttribute('y')}" fill="${c}" font-family="${MONO}" font-size="10.5" font-weight="600" letter-spacing=".8">${X(t.textContent)}</text>`});
-  h.links().forEach(l=>{o+=`<path d="${linkPath(l)}" fill="none" stroke="${l.source.depth===0?line2:l.target.data.color}" stroke-opacity="${l.source.depth===0?1:.55}" stroke-width="1.6"/>`});
+  h.links().forEach(l=>{o+=`<path d="${linkPath(l)}" fill="none" stroke="${l.source.depth===0?line2:bw?'#9A9A9A':l.target.data.color}" stroke-opacity="${l.source.depth===0?1:.55}" stroke-width="1.6"/>`});
   document.querySelectorAll('#nlinks path').forEach(p=>{o+=`<path d="${p.getAttribute('d')}" fill="none" stroke="${p.style.stroke}" stroke-width="2.2" stroke-dasharray="6 5"/>`});
-  h.each(d=>{const D=d.data,x=d.x-W/2,y=d.y,c=D.color;
+  h.each(d=>{const D=d.data,x=d.x-W/2,y=d.y,c=bw?'#262626':D.color;
     if(D.kind==='stack'){o+=`<rect x="${x}" y="${y}" width="${W}" height="${d.hh}" rx="10" fill="${panel}" stroke="${line}"/><rect x="${x}" y="${y+6}" width="3" height="${d.hh-12}" rx="1.5" fill="${c}" opacity=".55"/>`;
       D.files.slice(0,8).forEach((f,i)=>{o+=`<text x="${x+14}" y="${y+21+i*22}" font-family="${MONO}" font-size="9.5" font-weight="700" fill="${FT[ext(f.name)]||'#64748B'}">${X(ext(f.name).toUpperCase().slice(0,4))}</text><text x="${x+52}" y="${y+21+i*22}" font-family="${SANS}" font-size="12" fill="${fg}">${X(cut(f.name,24))}</text>`});
       if(D.files.length>8)o+=`<text x="${x+14}" y="${y+21+8*22}" font-family="${MONO}" font-size="11" fill="${mut}">+ ${D.files.length-8} more</text>`;return}

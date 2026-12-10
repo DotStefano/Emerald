@@ -70,7 +70,7 @@ let fromCache=false;
 const cacheKey=id=>(prov==='gdrive'?'drive':prov)+':'+id;
 function cacheDrive(){if(source==='drive'&&driveFolder&&lastItems)IDB.set(cacheKey(driveFolder.id),{items:lastItems,meta:META,metaId,at:loadedAt.getTime()})}
 async function loadFromCache(folder){
-  const c=await IDB.get(cacheKey(folder.id));if(!c||!c.items)return false;
+  const T=curTab,c=await IDB.get(cacheKey(folder.id));if(T!==curTab||!c||!c.items)return false;
   if(source==='drive'&&root)return false; // the Drive version already arrived
   driveFolder=folder;buildDrive(folder,c.items);lastItems=c.items;
   source='drive';fromCache=true;loadedAt=new Date(c.at);
@@ -125,15 +125,19 @@ function buildDrive(folder,items){
     }
 }
 async function loadDrive(folder){
+  const dup=tabWith(prov,folder);
+  if(dup){const empty=!root&&curTab;switchTab(dup);if(empty&&TABS.length>1){TABS.splice(TABS.indexOf(empty),1);drawTabs();saveTabs()}toast('“'+folder.name+'” is already open in another tab');return}
+  const T=curTab;if(!root){T.prov=prov;T.folder={...folder}} // so the tab can reload it if you leave before it finishes
   driveFolder=folder; driveStatus(source==='drive'&&root?'Refreshing…':'Connecting to '+P().label+'…');
   try{
     const items=await P().listAll(folder);
+    if(T!==curTab)return; // you switched tabs meanwhile: that tab loads it again when you come back
     const keepOpen=source==='drive'&&!!root;
     buildDrive(folder,items);lastItems=items;
     source='drive'; fromCache=false; loadedAt=new Date(); await loadMeta(items); driveStatus(); cacheDrive();
     saveCloud(folder);
     finishLoad(keepOpen);
-  }catch(e){if(fromCache){driveStatus();toast('Could not refresh: '+driveMsg(e))}else{driveStatus('');if(prov==='gdrive')showDialog(driveMsg(e));else toast(driveMsg(e))}}
+  }catch(e){if(T!==curTab)return;if(fromCache){driveStatus();toast('Could not refresh: '+driveMsg(e))}else{driveStatus('');if(prov==='gdrive')showDialog(driveMsg(e));else toast(driveMsg(e))}}
 }
 function showDialog(msg){$('#dlg').classList.add('on');$('#dmsg').textContent=msg||'Search for the folder to link. It is remembered in this browser.';$('#dres').innerHTML=''}
 async function findFolders(name,exact){
@@ -155,10 +159,10 @@ async function searchFolders(){
 }
 // Google: connects (needs a click, for the Google popup) and opens the saved folder, or “Doctorado” if there is only one
 async function driveButton(){
-  setProv('gdrive');const saved=savedCloud();
+  newTabIfBusy();setProv('gdrive');const saved=savedCloud();
   try{
     await getToken(true);
-    if(saved&&saved.prov==='gdrive'&&saved.folder&&saved.folder.id)return loadDrive(saved.folder);
+    if(saved&&saved.prov==='gdrive'&&saved.folder&&saved.folder.id&&!tabWith('gdrive',saved.folder))return loadDrive(saved.folder);
     const fs=await findFolders('Doctorado',true);
     if(fs.length===1)return loadDrive({id:fs[0].id,name:fs[0].name});
     showDialog();

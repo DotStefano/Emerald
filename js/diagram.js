@@ -39,7 +39,7 @@ function drawDiagram(fit){
   const h=d3.hierarchy(shape(root,0,'#064E3B'));
   layoutTree(h);
   d3.select('#links').selectAll('path').data(h.links(),l=>l.target.data.kind+(l.target.data.n.path))
-    .join('path').attr('class','lk').style('stroke',l=>l.source.depth===0?'var(--line2)':l.target.data.color)
+    .join('path').attr('class','lk').style('stroke',l=>l.source.depth===0?'var(--rootlink,var(--line2))':l.target.data.color)
     .style('stroke-opacity',l=>l.source.depth===0?1:.55)
     .attr('d',linkPath);
   const g=d3.select('#nodes').selectAll('foreignObject').data(h.descendants(),d=>d.data.kind+d.data.n.path)
@@ -107,13 +107,18 @@ function setMeta(n,patch){
 }
 function metaChanged(){metaRev++;saveMeta();if(!root)return;computeFilter();drawDiagram(false);render($('#q').value.trim());favCount();tagList()}
 let metaT;
-function saveMeta(){clearTimeout(metaT);metaT=setTimeout(async()=>{
-  const txt=JSON.stringify(META),blob=()=>new Blob([txt],{type:'application/json'});
+function saveMeta(){clearTimeout(metaT);metaT=setTimeout(writeMeta,600)}
+function flushMeta(){if(metaT){clearTimeout(metaT);metaT=null;writeMeta()}} // before switching tabs: save now, for this tab
+async function writeMeta(){
+  metaT=null;if(!root)return;
+  const T=curTab,pv=P(),txt=JSON.stringify(META),blob=()=>new Blob([txt],{type:'application/json'});
   cacheDrive();if(source!=='drive'){try{localStorage.setItem(LSM(),txt)}catch(e){}return}
   try{
-    if(metaId)await P().update({id:metaId,p:metaP},blob());
-    else{const r=await P().upload(root.drive,'.emerald.json',blob(),'application/json');metaId=r.id;metaP=r.p||null}
-  }catch(e){toast('Could not save customization: '+driveMsg(e))}},600)}
+    if(metaId)await pv.update({id:metaId,p:metaP},blob());
+    else{const r=await pv.upload(root.drive,'.emerald.json',blob(),'application/json');
+      if(T===curTab){metaId=r.id;metaP=r.p||null}else if(T&&T.st){T.st.metaId=r.id;T.st.metaP=r.p||null}}
+  }catch(e){toast('Could not save customization: '+driveMsg(e))}
+}
 async function loadMeta(items){
   META={folders:{},order:{}};metaId=null;metaP=null;
   try{

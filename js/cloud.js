@@ -209,14 +209,14 @@ function showConnect(){
     m.close();connectProv(pv.id,win)});
 }
 async function connectProv(id,win){
-  setProv(id);const pv=P();
+  const nt=newTabIfBusy();setProv(id);const pv=P();
   if(id==='gdrive')return driveButton(true);
   try{
     if(pv.oauth){if(win)await oauthLogin(pv,win);else{try{await oauthToken(pv)}catch(e){await oauthLogin(pv,null)}}}
     const saved=savedCloud();
-    if(saved&&saved.prov===id&&saved.folder)return loadDrive(saved.folder);
+    if(saved&&saved.prov===id&&saved.folder&&!tabWith(id,saved.folder))return loadDrive(saved.folder);
     pickFolder();
-  }catch(e){if(win&&!win.closed)win.close();driveStatus('');toast(driveMsg(e))}
+  }catch(e){if(win&&!win.closed)win.close();driveStatus('');toast(driveMsg(e));if(nt&&curTab===nt&&!root&&!nt.folder)closeTab(nt)}
 }
 function davForm(){
   const c=PV_WEBDAV.load()||{};
@@ -238,9 +238,11 @@ function davForm(){
     if(/^http:/i.test(url)&&location.protocol==='https:')return toast('The address must start with https://');
     PV_WEBDAV.save({url,user:g('user').value.trim(),pass:g('pass').value,name:g('preset').value==='Other'?new URL(url).hostname:g('preset').value});
     go.disabled=true;go.textContent='Connecting…';
+    const old=prov;
     try{setProv('webdav');await PV_WEBDAV.ls(new URL(url).pathname);m.close();
-      const s=savedCloud();if(s&&s.prov==='webdav'&&s.folder&&s.url===url)return loadDrive(s.folder);pickFolder()}
-    catch(e){go.disabled=false;go.textContent='Connect';toast(driveMsg(e))}};
+      setProv(old);newTabIfBusy();setProv('webdav');
+      const s=savedCloud();if(s&&s.prov==='webdav'&&s.folder&&s.url===url&&!tabWith('webdav',s.folder))return loadDrive(s.folder);pickFolder()}
+    catch(e){go.disabled=false;go.textContent='Connect';toast(driveMsg(e));setProv(old)}};
   go.onclick=run;m.body.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')run()});
   setTimeout(()=>(c.url?g('pass'):g('url')).focus(),40);
 }

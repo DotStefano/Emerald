@@ -4,6 +4,19 @@ The version number is shown in the app header, on the welcome screen and at the 
 
 Emerald follows [semantic versioning](https://semver.org): **major** for changes that break saved data or links, **minor** for new features, **patch** for fixes.
 
+## 1.2.0 — 2026-12-10
+
+**Themes**
+- New themes with a coloured canvas and white folders: **Black & white** (no colour at all), **Green & white**, **Navy & white**, **Slate & white**, **Sand & white** and **Lavender & white**, besides Automatic, Light and Dark.
+- **⋯** menu → **Theme** opens a picker with a preview of each.
+- Text, lines and group labels on the canvas adapt to its colour, also for a canvas colour chosen per folder.
+
+**Tabs**
+- Several folders open at once, one per tab: **+** in the tab bar or **⋯** menu → **New tab**.
+- Opening a folder while the current tab shows one opens it in a new tab; a folder already open somewhere just switches to that tab.
+- Each tab keeps its own folder, cloud, customization, open branches, filter, zoom and open file.
+- Cloud tabs come back after a reload; Alt 1…9 jumps to a tab, Alt W closes it.
+
 ## 1.1.0 — 2026-12-10
 
 **Connect other clouds**

@@ -112,6 +112,9 @@ function applyCanvas(){
   const bg=(META.canvas||{}).bg,d=$('#diagram');
   d.style.backgroundColor=bg||'';
   d.classList.toggle('cbg',!!bg);d.classList.toggle('cdark',!!bg&&luma(bg)<.25);
+  // text, lines and labels drawn straight on the canvas follow a custom colour, whatever the theme
+  const dk=bg&&luma(bg)<.25,V={'--oncanvas':dk?'#F1F5F3':'#0D1B17','--oncanvas2':dk?'#A3B1AB':'#64756F','--rootlink':dk?'rgba(255,255,255,.5)':'rgba(0,0,0,.28)','--cltf':dk?'brightness(1.7)':'none'};
+  for(const k in V)bg?d.style.setProperty(k,V[k]):d.style.removeProperty(k);
 }
 $('#zBg').onclick=e=>{const cur=(META.canvas||{}).bg||getComputedStyle($('#diagram')).backgroundColor.replace(/rgba?\((\d+),\s*(\d+),\s*(\d+).*/,(m,r,g,b)=>rgb2hex(+r,+g,+b));
   colorWheel($('#zBg'),cur,c=>{META.canvas={...(META.canvas||{}),bg:c};applyCanvas();saveMeta()},

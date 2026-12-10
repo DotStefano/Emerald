@@ -1,4 +1,4 @@
-const APP_VERSION='1.1.0';
+const APP_VERSION='1.2.0';
 const $=s=>document.querySelector(s);
 const SV={
  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -7,7 +7,7 @@ const SV={
  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>',
  chev:'<path d="m6 9 6 6 6-6"/>',
- x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  fplus:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/>',
  nplus:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/>',
  up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
@@ -48,7 +48,7 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 const coll=new Intl.Collator('en',{numeric:true,sensitivity:'base'});
 
 $('#pick').addEventListener('change',e=>loadFiles([...e.target.files]));
-function loadFiles(files){ if(!files.length)return;
+function loadFiles(files){ if(!files.length)return; newTabIfBusy();
   source='local'; driveStatus();
   root={name:files[0].webkitRelativePath.split('/')[0],kids:new Map(),path:''}; byName.clear();
   for(const f of files){
@@ -72,6 +72,7 @@ function finishLoad(keepOpen){
   count(root); computeFilter(); render($('#q').value.trim()); if(!keepOpen){openSet=new Set(['']);trunk=null} favCount(); tagList();
   computeNews(); setMode('dg'); drawDiagram(!keepOpen);
   if(!keepOpen&&location.hash)setTimeout(applyHash,450);
+  tabLoaded();
 }
 function count(n){if(!n.kids)return 1;let c=0;for(const k of n.kids.values())c+=count(k);return n.count=c}
 

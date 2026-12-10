@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://dotstefano.github.io/Emerald/"><b>Open the app →</b></a>
   &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
-  &nbsp;·&nbsp; <img alt="version" src="https://img.shields.io/badge/version-1.1.0-064E3B">
+  &nbsp;·&nbsp; <img alt="version" src="https://img.shields.io/badge/version-1.2.0-064E3B">
   <img alt="static site" src="https://img.shields.io/badge/static-GitHub%20Pages-059669">
 </p>
 
@@ -32,6 +32,8 @@ Everything runs in your browser. Files travel from Google, or from your disk, st
 - **Tree diagram**: vertical or left to right, with a minimap, zoom, keyboard navigation and PNG/SVG export
 - **Built-in readers**: PDF, images, Markdown, R Markdown / Quarto, R scripts, Sweave, Jupyter, BibTeX, Excel / CSV, Google Docs
 - **Organize**: tags, groups, colors, emoji, favorites, deadlines, statuses and a status board
+- **Tabs**: several folders open at once, one per tab, each with its own zoom, filter and open file
+- **Themes**: light, dark, or a coloured canvas with white folders (black & white, green, navy, slate, sand, lavender)
 - **Canvas**: sticky notes that can be attached to folders, custom canvas color
 - **Find**: filter by name, `#tag` or `@status`; global search with Ctrl/⌘ K
 - **Clouds**: Google Drive, Dropbox, OneDrive and any WebDAV server: edit, create, upload, move, rename and delete
@@ -111,6 +113,8 @@ A local folder can be viewed and customized, but not modified.
 | Enter | Open the selected folder's popover |
 | Space | Expand or collapse the selected folder |
 | Esc | Close the popover or panel; clear the filter |
+| Alt 1…9 | Go to tab 1…9 |
+| Alt W | Close the current tab |
 | Ctrl/⌘ S | Save the file being edited |
 | Ctrl/⌘ + wheel | Zoom a PDF |
 | ← → in an image | Previous or next image in the folder |
@@ -127,7 +131,8 @@ A local folder can be viewed and customized, but not modified.
 | Open a folder on your computer | **Local folder**, or the laptop icon at the top right |
 | Switch Drive folder | Double-click the folder name at the top right |
 | Reload from Drive | **Refresh** |
-| Light or dark theme | **⋯** menu → Appearance: **Automatic** (follows the system), **Light** or **Dark**. Remembered in that browser. |
+| Theme | **⋯** menu → Appearance → **Theme**: Automatic, Light, Dark, Black & white, Green & white, Navy & white, Slate & white, Sand & white or Lavender & white, with a preview of each. Remembered in that browser. A canvas colour chosen for a folder still wins. |
+| Several folders | **+** in the tab bar, or **⋯** menu → **New tab**. Opening a folder when the current tab already shows one opens it in a new tab. Each tab keeps its own zoom, open branches, filter and open file. Cloud tabs are remembered in that browser; local folders have to be picked again after a reload. Middle-click or × closes a tab. |
 | Search everything | **Search** in the header, Ctrl K (⌘K on Mac) or `/`. Finds folders, files, `#tags` and sticky notes; ↑ ↓ to move, ↵ to open. When empty, it shows upcoming deadlines, recent files and favorites. |
 | Deadline | In **Customize**: date and what is due. The card shows a countdown: amber within 14 days, red within 3 days or overdue. |
 | File list | List button at the top left of the canvas: opens a floating panel with the file tree; it can be expanded or closed |
@@ -273,6 +278,7 @@ js/diagram.js       the diagram and folder customization
 js/canvas.js        popover, notes, quick look, deadlines, search, minimap
 js/drive.js         cloud loading and writing, Google Drive, local cache
 js/cloud.js         Dropbox, OneDrive and WebDAV; the “Connect a cloud” window
+js/tabs.js          tabs: one folder per tab
 js/features.js      layouts, export, links, recent, status, BibTeX, notebooks, history, trash
 js/extras.js        Sweave, view output, what's new, board, keyboard, ⋯ menu
 js/init.js          startup (loads last)
