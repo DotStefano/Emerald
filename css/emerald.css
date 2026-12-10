@@ -3,7 +3,7 @@
   --hov:#EFF4F1;--sel:#E2F4EB;--acc:#064E3B;--accent:#059669;--ok:#10B981;--danger:#DC2626;--r:10px;
   --sh1:0 1px 2px rgba(6,30,22,.05);--sh2:0 1px 3px rgba(6,30,22,.06),0 6px 16px rgba(6,30,22,.06);--sh3:0 12px 40px rgba(6,30,22,.16);
   --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0A100E;--canvas:#050807;--card:#18231E;--cardline:#33443D;--cardsh:0 1px 2px #0008,0 6px 16px #0007;--panel:#111915;--fg:#E4EDE9;--fg2:#C0CEC8;--mut:#86968F;--faint:#5A6964;--line:#1D2824;--line2:#2A3833;
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0A100E;--canvas:#050807;--card:#18231E;--cardline:#33443D;--cardsh:0 1px 2px #0008,0 6px 16px #0007;--panel:#111915;--fg:#E4EDE9;--fg2:#C0CEC8;--mut:#86968F;--faint:#5A6964;--line:#1D2824;--line2:#2A3833;
   --hov:#17211D;--sel:#0D2A20;--acc:#10B981;--accent:#34D399;--sh2:0 1px 3px #0006,0 6px 16px #0005;--sh3:0 12px 40px #000a;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0A100E;--canvas:#050807;--card:#18231E;--cardline:#33443D;--cardsh:0 1px 2px #0008,0 6px 16px #0007;--panel:#111915;--fg:#E4EDE9;--fg2:#C0CEC8;--mut:#86968F;--faint:#5A6964;--line:#1D2824;--line2:#2A3833;
   --hov:#17211D;--sel:#0D2A20;--acc:#10B981;--accent:#34D399;--sh2:0 1px 3px #0006,0 6px 16px #0005;--sh3:0 12px 40px #000a;color-scheme:dark}:root[data-theme=light]{color-scheme:light}
@@ -354,7 +354,7 @@ foreignObject.tk .card:not(.root):not(.stack){border-color:var(--c);box-shadow:0
 .due{display:inline-flex;align-items:center;gap:4px;font:600 10.5px var(--mono);padding:2px 7px;border-radius:999px;white-space:nowrap}
 .due svg{width:11px;height:11px}
 .due.far{background:var(--hov);color:var(--fg2)}.due.s14{background:#FEF3C7;color:#92400E}.due.s3,.due.late{background:#FEE2E2;color:#B91C1C}.due.late{background:#DC2626;color:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .due.s14{background:#422006;color:#FCD34D}:root:not([data-theme=light]) .due.s3{background:#450A0A;color:#FCA5A5}}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .due.s14{background:#422006;color:#FCD34D}:root:not([data-theme]) .due.s3{background:#450A0A;color:#FCA5A5}}
 :root[data-theme=dark] .due.s14{background:#422006;color:#FCD34D}:root[data-theme=dark] .due.s3{background:#450A0A;color:#FCA5A5}
 .cw>.due{position:absolute;top:-9px;right:12px;box-shadow:0 0 0 2px var(--canvas);z-index:1}
 .pdue{display:flex;align-items:center;gap:10px;margin:10px 6px 0;padding:8px 10px;border-radius:10px;background:var(--hov);color:var(--fg2)}
