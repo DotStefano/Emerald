@@ -220,11 +220,13 @@ table.grid th{position:sticky;top:-24px;background:var(--hov);font-weight:600;co
     <div id="dfilter"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><input id="dfq" placeholder="Filtrar carpetas o #etiqueta" list="tlist" autocomplete="off"><datalist id="tlist"></datalist><small id="dfn"></small><button id="dfx" title="Quitar filtro"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div id="pop"><div class="ph"></div><div class="pb"></div></div>
     <span id="hint"></span>
+    <div id="mini"><svg width="210" height="136"><g id="miniG"><g class="ml" fill="none"></g><g class="mn"></g><g class="mt"></g></g><rect id="miniV"/></svg><button id="miniX" title="Ocultar minimapa"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div class="zoombox">
       <button id="zNote" title="Nueva nota adhesiva (o doble clic en el lienzo)"><svg class="i" viewBox="0 0 24 24"><path d="M15 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z"/><path d="M15 21v-4a2 2 0 0 1 2-2h4"/></svg></button>
       <button id="zBg" title="Color del lienzo"><svg class="i" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.7-1.7h2A5.5 5.5 0 0 0 22 11c0-5-4.5-9-10-9z"/></svg></button><hr>
       <button id="zCenter" title="Centrar en la carpeta seleccionada"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
       <button id="zLens" title="Lupa (rueda: aumento · Esc: salir)"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></button><hr>
+      <button id="zMini" title="Minimapa"><svg class="i" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></button><hr>
       <button id="zIn" title="Acercar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <button id="zOut" title="Alejar"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><hr>
       <button id="zFit" title="Encuadrar"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
@@ -686,7 +688,7 @@ function drawDiagram(fit){
   if(!root)return;
   svgSel=d3.select('#svg');
   if(!zoom){zoom=d3.zoom().scaleExtent([.15,2.5]).filter(e=>(!e.ctrlKey||e.type==='wheel')&&!e.button&&!(e.target.closest&&e.target.closest('[draggable="true"],.add,.sticky')))
-      .on('zoom',e=>{d3.select('#vp').attr('transform',e.transform);if(e.sourceEvent)hidePop()});
+      .on('zoom',e=>{d3.select('#vp').attr('transform',e.transform);if(e.sourceEvent)hidePop();miniView()});
     svgSel.call(zoom).on('dblclick.zoom',null).on('click.trunk',e=>{if(!e.target.closest('foreignObject'))setTrunk(null)})
       .on('dblclick.note',e=>{if(e.target.closest('foreignObject'))return;const [x,y]=d3.zoomTransform(svgSel.node()).invert(d3.pointer(e,svgSel.node()));addNote(x-100,y-20)})}
   const h=d3.hierarchy(shape(root,0,'#0f172a'));
@@ -739,7 +741,7 @@ function drawDiagram(fit){
     }
     el.appendChild(div);
   });
-  drawClusters(h);paintTrunk();drawNotes();
+  drawClusters(h);paintTrunk();drawNotes();drawMini(h);
   if(fit)fitView(h);
 }
 // ---------- personalización: favoritos, ícono, color, etiquetas, grupos y orden ----------
@@ -786,7 +788,7 @@ function folderIc(n,size){const m=metaOf(n);
 // tronco: la carpeta elegida y todos sus ancestros
 function setTrunk(n){trunk=n||null;paintTrunk()}
 function ancestors(n){const s=new Set();let p=n;while(p){s.add(p);p=p===root?null:parentOf(p)}return s}
-function paintTrunk(){
+function paintTrunk(){if(typeof drawMini==='function'&&lastH)setTimeout(()=>drawMini());
   const set=trunk?ancestors(trunk):new Set();
   d3.select('#diagram').classed('hastk',!!trunk&&trunk!==root);
   d3.selectAll('#nodes foreignObject').classed('tk',d=>d.data.kind==='dir'?set.has(d.data.n):d.data.n===trunk);
@@ -1027,7 +1029,7 @@ function addNote(x,y){
   (META.notes=META.notes||[]).push(n);saveMeta();drawNotes();
   setTimeout(()=>document.querySelector(`.sticky[data-id="${n.id}"] textarea`)?.focus(),30);
 }
-function drawNotes(){
+function drawNotes(){setTimeout(()=>drawMini());
   const L=filterQ?[]:(META.notes||[]);
   d3.select('#sticky').selectAll('foreignObject').data(L,d=>d.id).join(en=>{
     const fo=en.append('foreignObject');
@@ -1235,6 +1237,47 @@ addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCmdk()}
   else if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!document.activeElement.isContentEditable){e.preventDefault();openCmdk()}
 });
+
+// ---------- minimapa ----------
+let lastH=null,miniOn=(()=>{try{return localStorage.getItem('emerald.mini')!=='0'}catch(e){return true}})(),miniS=null;
+const MW=210,MH=136;
+function drawMini(h){
+  if(h)lastH=h;const box=$('#mini');
+  box.classList.toggle('on',miniOn&&!!root&&!!lastH);$('#zMini').classList.toggle('on',miniOn);
+  if(!miniOn||!lastH||!root)return;
+  const N=lastH.descendants(),notes=filterQ?[]:(META.notes||[]);
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  const grow=(a,b,c,d)=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,c);y1=Math.max(y1,d)};
+  N.forEach(d=>grow(d.x-W/2,d.y,d.x+W/2,d.y+d.hh));notes.forEach(n=>grow(n.x,n.y,n.x+n.w,n.y+n.h));
+  const pad=60;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+  const s=Math.min(MW/(x1-x0),MH/(y1-y0)),ox=(MW-(x1-x0)*s)/2-x0*s,oy=(MH-(y1-y0)*s)/2-y0*s;
+  miniS={s,ox,oy};
+  const set=trunk?ancestors(trunk):new Set();
+  const g=d3.select('#miniG');g.attr('transform',`translate(${ox},${oy}) scale(${s})`);
+  g.select('.ml').selectAll('path').data(lastH.links()).join('path')
+    .attr('d',l=>`M${l.source.x},${l.source.y+l.source.hh}V${(l.source.y+l.source.hh+l.target.y)/2}H${l.target.x}V${l.target.y}`)
+    .attr('stroke',l=>l.target.data.color||'#94A3B8').attr('stroke-width',3/s>6?6:3/s);
+  g.select('.mn').selectAll('rect').data(N).join('rect')
+    .attr('x',d=>d.x-W/2).attr('y',d=>d.y).attr('width',W).attr('height',d=>d.hh).attr('rx',10)
+    .attr('fill',d=>d.depth===0?'var(--fg)':d.data.kind==='stack'?'var(--line2)':(metaOf(d.data.n).color||d.data.color||'#64748B'))
+    .attr('opacity',d=>d.depth===0||set.has(d.data.n)||FMATCH.has(d.data.n)?1:.55);
+  g.select('.mt').selectAll('rect').data(notes).join('rect').attr('x',n=>n.x).attr('y',n=>n.y).attr('width',n=>n.w).attr('height',n=>n.h).attr('rx',6).attr('fill',n=>n.color);
+  miniView();
+}
+function miniView(){
+  if(!miniS||!miniOn||!svgSel)return;
+  const t=d3.zoomTransform(svgSel.node()),b=svgSel.node().getBoundingClientRect(),[ax,ay]=t.invert([0,0]),[bx,by]=t.invert([b.width,b.height]),{s,ox,oy}=miniS;
+  const x=Math.max(-2,ax*s+ox),y=Math.max(-2,ay*s+oy),w=Math.min(MW+2,bx*s+ox)-x,h=Math.min(MH+2,by*s+oy)-y;
+  d3.select('#miniV').attr('x',x).attr('y',y).attr('width',Math.max(4,w)).attr('height',Math.max(4,h));
+}
+{const m=$('#mini'),go=e=>{if(!miniS)return;const r=m.querySelector('svg').getBoundingClientRect(),{s,ox,oy}=miniS;
+    svgSel.call(zoom.translateTo,(e.clientX-r.left-ox)/s,(e.clientY-r.top-oy)/s);hidePop()};
+  m.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();m.setPointerCapture(e.pointerId);go(e);m.onpointermove=go});
+  m.addEventListener('pointerup',()=>m.onpointermove=null);
+  m.addEventListener('wheel',e=>{e.preventDefault();svgSel.call(zoom.scaleBy,e.deltaY<0?1.15:1/1.15)},{passive:false});}
+$('#zMini').onclick=()=>{miniOn=!miniOn;try{localStorage.setItem('emerald.mini',miniOn?'1':'0')}catch(e){}drawMini()};
+$('#miniX').onclick=()=>$('#zMini').click();
+addEventListener('resize',miniView);
 
 $('#zIn').onclick=()=>svgSel&&svgSel.transition().call(zoom.scaleBy,1.25);
 $('#zOut').onclick=()=>svgSel&&svgSel.transition().call(zoom.scaleBy,.8);
@@ -1700,5 +1743,15 @@ foreignObject.tk .card:not(.root):not(.stack){border-color:var(--c);box-shadow:0
 .kempty{color:var(--mut);font-size:13px;padding:22px;text-align:center;margin:0}
 .kft{display:flex;gap:16px;padding:8px 14px;border-top:1px solid var(--line);font:11px var(--mono);color:var(--faint)}.kft kbd{margin:0 2px 0 0}
 #dState.stale .dot{background:#D97706}
+</style>
+<style>
+/* minimapa */
+#mini{position:absolute;left:16px;bottom:38px;width:222px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh2);z-index:3;display:none;cursor:crosshair}
+#mini.on{display:block}#mini svg{display:block;border-radius:7px;background:var(--canvas)}
+#miniV{fill:color-mix(in srgb,var(--accent) 12%,transparent);stroke:var(--accent);stroke-width:1.5;rx:3}
+#miniX{position:absolute;top:2px;right:2px;width:20px;height:20px;border:0;border-radius:6px;background:var(--panel);color:var(--faint);display:none;place-items:center;cursor:pointer;padding:0}
+#mini:hover #miniX{display:grid}#miniX:hover{color:var(--fg)}#miniX svg{width:12px;height:12px}
+#zMini.on{color:var(--accent)}
+.app.dg.lst #mini{left:352px}
 </style>
 </body></html>

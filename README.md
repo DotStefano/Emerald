@@ -58,6 +58,7 @@ La carpeta local se puede ver y personalizar, pero no modificar.
 | Fecha límite | En **Personalizar**: fecha y qué vence. La tarjeta muestra la cuenta atrás: ámbar a 14 días, roja a 3 días o vencida. |
 | Lista de archivos | Botón de lista arriba a la izquierda del lienzo: abre una viñeta flotante con el árbol de archivos; se puede ampliar o cerrar |
 | Centrar | Botón de mira abajo a la derecha: centra la carpeta seleccionada |
+| Minimapa | Abajo a la izquierda: todo el árbol en pequeño, con un recuadro que marca lo que estás viendo. Clic o arrastrar para moverte; rueda para hacer zoom. Se oculta con el botón de mapa. |
 | Lupa | Botón de lupa abajo a la derecha: un círculo que amplía lo que hay bajo el ratón. La rueda cambia el aumento (×1,5 a ×8); Esc la cierra |
 | Ver qué hay en una carpeta | Clic en su tarjeta: se abre la viñeta |
 | Desplegar una carpeta en el árbol | Doble clic en la tarjeta, o en la flecha de la tarjeta |
