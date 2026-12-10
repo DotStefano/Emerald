@@ -53,6 +53,7 @@ La carpeta local se puede ver y personalizar, pero no modificar.
 | Abrir una carpeta del computador | **Carpeta local**, o el ícono del portátil arriba a la derecha |
 | Cambiar de carpeta de Drive | Doble clic en el nombre de la carpeta, arriba a la derecha |
 | Recargar desde Drive | **Actualizar** |
+| Tema claro u oscuro | Botón de sol/luna en la cabecera: **Automático** (sigue al sistema), **Claro** u **Oscuro**. Se recuerda en ese navegador. |
 | Buscar en todo | **Buscar** en la cabecera, Ctrl K (⌘K en Mac) o `/`. Encuentra carpetas, archivos, `#etiquetas` y notas adhesivas; ↑ ↓ para moverse, ↵ para abrir. Vacía, muestra los próximos plazos y los favoritos. |
 | Fecha límite | En **Personalizar**: fecha y qué vence. La tarjeta muestra la cuenta atrás: ámbar a 14 días, roja a 3 días o vencida. |
 | Lista de archivos | Botón de lista arriba a la izquierda del lienzo: abre una viñeta flotante con el árbol de archivos; se puede ampliar o cerrar |
