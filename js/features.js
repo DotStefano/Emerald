@@ -79,6 +79,18 @@ function nodeByPath(p){if(!p)return root;let n=root;for(const part of p.split('/
 function applyHash(){const m=location.hash.match(/^#([df])=(.*)$/);if(!m||!root)return;const p=decodeURIComponent(m[2]),x=nodeByPath(p);
   if(!x)return toast('Could not find “'+p+'” in '+root.name);
   if(x.kids)focusFolder(x);else{const par=parentOf(x);if(par&&par!==root)focusFolder(par,false);openFile(x)}}
+// the path of a folder or file, from the root folder: Doctorado/04_Datos/Orina
+const pathOf=x=>root?[root.name,...(x&&x.path?x.path.split('/'):[])].join('/'):'';
+function copyPath(x){const t=pathOf(x);if(!t)return;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Path copied: '+t),()=>ask('Copy the path',t))}
+// header: where you are (the selected folder), with a copy button
+function crumbUpdate(){
+  const c=$('#crumb'),b=$('#crumbCp');
+  if(!root){c.textContent='no folder';c.title='';b.hidden=true;return}
+  const n=trunk||root,t=(source==='drive'?P().label:'Local')+' / '+pathOf(n).split('/').join(' / ');
+  c.textContent=t;c.title=t;b.hidden=false;b.title='Copy the path: '+pathOf(n);
+}
+$('#crumbCp').onclick=()=>copyPath(trunk||root);
 function copyLink(x){navigator.clipboard.writeText(linkFor(x)).then(()=>toast('Link copied'),()=>ask('Copy the link',linkFor(x)))}
 addEventListener('hashchange',applyHash);
 // ======================= recent =======================

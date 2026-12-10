@@ -68,7 +68,7 @@ function indexLeaf(leaf){
 }
 function finishLoad(keepOpen){
   if(!$('#view').innerHTML.trim())$('#view').innerHTML='<div class="empty">Pick a file to view it here.</div>';
-  $('#welcome').classList.add('off');$('#crumb').textContent=(source==='drive'?P().label+' / ':'Local / ')+root.name;
+  $('#welcome').classList.add('off');crumbUpdate();
   count(root); computeFilter(); render($('#q').value.trim()); if(!keepOpen){openSet=new Set(['']);trunk=null} favCount(); tagList();
   computeNews(); setMode('dg'); drawDiagram(!keepOpen);
   if(!keepOpen&&location.hash)setTimeout(applyHash,450);
@@ -140,11 +140,11 @@ async function openFile(leaf){
     <div class="ttl"><b>${esc(leaf.name)}</b><small>${esc(leaf.path)}</small></div>
     <div class="acts"><span class="sz">${leaf.size!=null?kb(leaf.size):''}</span>
     ${dv&&EDITABLE.test(leaf.name)?`<button class="btn" id="fEdit">${ic('pen',14)}Edit</button>`:''}
-    ${compiledOf(leaf)?`<button class="btn" id="fOut" title="Open ${esc(compiledOf(leaf).name)}">${ic('ext',14)}View output</button>`:''}<button class="btn icon ghost" id="fLnk" title="Copy direct link">${ic('link',15)}</button>${dv&&P().caps.history?`<button class="btn icon ghost" id="fHist" title="Version history">${ic('clock',15)}</button>`:''}
+    ${compiledOf(leaf)?`<button class="btn" id="fOut" title="Open ${esc(compiledOf(leaf).name)}">${ic('ext',14)}View output</button>`:''}<button class="btn icon ghost" id="fCp" title="Copy the path of this file">${ic('copy',15)}</button><button class="btn icon ghost" id="fLnk" title="Copy direct link">${ic('link',15)}</button>${dv&&P().caps.history?`<button class="btn icon ghost" id="fHist" title="Version history">${ic('clock',15)}</button>`:''}
     ${dv?`<button class="btn icon ghost" id="fRen" title="Rename">${ic('ren')}</button><button class="btn icon ghost danger" id="fDel" title="Move to trash">${ic('trash')}</button>`:''}${link}</div>`;
   $('#close').onclick=()=>{$('#pane').classList.remove('on','wide');setHash(null)}; $('#pane').classList.add('on');
   $('#wide').onclick=()=>$('#pane').classList.toggle('wide');
-  $('#fLnk').onclick=()=>copyLink(leaf);{const o=$('#fOut');if(o)o.onclick=()=>openFile(compiledOf(leaf))}{const h=$('#fHist');if(h)h.onclick=()=>showHistory(leaf)}setHash(leaf);pushRecent(leaf,'opened');
+  $('#fLnk').onclick=()=>copyLink(leaf);$('#fCp').onclick=()=>copyPath(leaf);{const o=$('#fOut');if(o)o.onclick=()=>openFile(compiledOf(leaf))}{const h=$('#fHist');if(h)h.onclick=()=>showHistory(leaf)}setHash(leaf);pushRecent(leaf,'opened');
   if(dv){const ed=$('#fEdit');if(ed)ed.onclick=()=>editFile(leaf);$('#fRen').onclick=()=>renameItem(leaf);$('#fDel').onclick=()=>trashItem(leaf)}
   v.innerHTML='<p class="note">Loading…</p>'; v.scrollTop=0;
   try{

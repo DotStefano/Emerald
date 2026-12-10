@@ -14,7 +14,7 @@ function blankState(){ // an empty tab: the welcome screen
   source='none';root=null;driveFolder=null;byName=new Map();META={folders:{},order:{},notes:[]};metaId=null;metaP=null;lastItems=null;loadedAt=null;fromCache=false;
   openSet=new Set(['']);trunk=null;filterQ='';$('#dfq').value='';$('#q').value='';
   $('#welcome').classList.remove('off');$('#tree').innerHTML='';$('#pane').classList.remove('on','wide');hidePop();setHash(null);
-  $('#crumb').textContent='no folder';applyCanvas();computeNews();driveStatus();favCount();$('#favMenu').classList.remove('on');
+  crumbUpdate();applyCanvas();computeNews();driveStatus();favCount();$('#favMenu').classList.remove('on');
 }
 function restoreTab(st){
   ({source,prov,driveFolder,root,byName,META,metaId,metaP,lastItems,loadedAt,fromCache,openSet,trunk,filterQ}=st);

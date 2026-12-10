@@ -132,7 +132,7 @@ async function loadMeta(items){
 function folderIc(n,size){const m=metaOf(n);
   return m.icon?`<span class="emo" style="font-size:${size}px">${esc(m.icon)}</span>`:`<span class="fic" style="${m.color?'color:'+m.color:''}">${ic(n===root?'cap':'folder',size)}</span>`}
 // trunk: the chosen folder and all its ancestors
-function setTrunk(n){trunk=n||null;paintTrunk()}
+function setTrunk(n){trunk=n||null;paintTrunk();crumbUpdate()}
 function ancestors(n){const s=new Set();let p=n;while(p){s.add(p);p=p===root?null:parentOf(p)}return s}
 function paintTrunk(){if(typeof drawMini==='function'&&lastH)setTimeout(()=>drawMini());
   const set=trunk?ancestors(trunk):new Set();

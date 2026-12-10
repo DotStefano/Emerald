@@ -544,3 +544,11 @@ body.hastabs{--tabsh:38px}body.hastabs #tabs{display:flex}
 .tab:hover .tx,.tab.on .tx{opacity:1}.tab .tx:hover{background:var(--line);color:var(--fg)}
 #tabAdd{width:28px;height:28px;margin:0 0 4px 4px;border:0;border-radius:7px;background:none;color:var(--mut);display:grid;place-items:center;cursor:pointer;flex:none}
 #tabAdd:hover{background:var(--hov);color:var(--fg)}
+
+/* copy path */
+.brand small.crumbw{display:flex;align-items:center;gap:4px}
+.crumbw #crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#crumbCp{flex:none;width:20px;height:20px;border:0;border-radius:5px;background:none;color:var(--faint);display:grid;place-items:center;cursor:pointer;padding:0}
+#crumbCp:hover{background:var(--hov);color:var(--accent)}#crumbCp svg{width:13px;height:13px}
+#pop .it .cpr{display:none;width:22px;height:22px;margin-right:-2px;border:0;border-radius:5px;background:none;color:var(--mut);place-items:center;cursor:pointer;flex:none;padding:0}
+#pop .it:hover .cpr{display:grid}#pop .it:hover small{display:none}#pop .it .cpr:hover{background:var(--line);color:var(--accent)}

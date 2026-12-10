@@ -151,6 +151,7 @@ A local folder can be viewed and customized, but not modified.
 | Reorder or move | Drag a row: onto another row to reorder, onto a folder to move |
 | View a file full width | Expand button next to the panel's X |
 | File actions | Panel buttons: **Edit**, rename, trash, **Drive** (open in Google Drive) |
+| Copy a path | Copy button next to the folder name at the top left (it follows the selected folder), in a folder's popover, on each row of the popover (on hover) and in the file panel. Copies `Doctorado/04_Datos/file.csv` |
 | Direct link | Chain button in the file panel or the folder popover. Copies a link (`…#f=folder/file` or `#d=folder`) that opens Emerald right there |
 | Recent | **Search** with an empty box: the last files opened or edited |
 | Folder status | In **Customize**: Draft, In review, Submitted, Accepted or Rejected. Shown on the card; to filter, type `@submitted` (or `status:review`) |

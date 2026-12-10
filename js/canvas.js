@@ -14,14 +14,14 @@ function showPop(n,anchor){
   let b='<div class="acts">'+(rd?`<button class="btn" data-a="rd">${ic('book',14)}README</button>`:'')+
     (sf.length||fl.length?`<button class="btn" data-a="tg">${ic(openSet.has(n.path)?'collapse':'expand',14)}${openSet.has(n.path)?'Collapse':'Expand'}</button>`:'')+
     (n.drive?`<button class="btn icon" data-a="nf" title="New folder">${ic('fplus',15)}</button><button class="btn icon" data-a="nm" title="New file">${ic('nplus',15)}</button><button class="btn icon" data-a="up" title="Upload files">${ic('up',15)}</button>`+(n!==root?`<button class="btn icon" data-a="rn" title="Rename">${ic('ren',15)}</button><button class="btn icon danger" data-a="del" title="Move to trash">${ic('trash',15)}</button>`:''):'')+'</div>';
-  b=b.replace(/<\/div>$/,'')+`<button class="btn icon" data-a="lnk" title="Copy direct link">${ic('link',15)}</button></div>`;
+  b=b.replace(/<\/div>$/,'')+`<button class="btn icon" data-a="cp" title="Copy the path of this folder">${ic('copy',15)}</button><button class="btn icon" data-a="lnk" title="Copy direct link">${ic('link',15)}</button></div>`;
   const actsHtml=b;b='';
   if(M.status)b+=`<div class="pst">${stHtml(M.status)}<button class="tagc" data-t="@${esc(M.status)}" title="Show folders with this status">show all</button></div>`;
   {const i=dueInfo(M);if(i)b+=`<div class="pdue ${i.cls}">${ic('clock',14)}<span><b>${esc(i.label||'Deadline')}</b><small>${esc(i.date)}</small></span><span class="due ${i.cls}">${esc(i.txt)}</span></div>`}
   if(M.tags||M.cluster)b+='<div class="ptags">'+(M.cluster?`<button class="tagc cl" data-t="${esc(M.cluster)}" title="Group">${ic('group',11)}${esc(M.cluster)}</button>`:'')+(M.tags||[]).map(t=>`<button class="tagc" data-t="#${esc(t)}" title="Show folders with this tag">#${esc(t)}</button>`).join('')+'</div>';
-  if(sf.length)b+='<h4>Folders · '+sf.length+'</h4>'+sf.map((k,i)=>`<div class="it" data-s="${i}"><span class="fo">${folderIc(k,15)}</span><span class="nm">${esc(k.name)}</span><small>${k.count}</small></div>`).join('');
+  if(sf.length)b+='<h4>Folders · '+sf.length+'</h4>'+sf.map((k,i)=>`<div class="it" data-s="${i}"><span class="fo">${folderIc(k,15)}</span><span class="nm">${esc(k.name)}</span><small>${k.count}</small><button class="cpr" title="Copy path">${ic('copy',13)}</button></div>`).join('');
   if(imgs.length)b+='<h4>Images · '+imgs.length+'</h4><div class="th">'+imgs.slice(0,9).map((f,i)=>`<img data-g="${i}" title="${esc(f.name)}" alt="">`).join('')+'</div>';
-  if(other.length)b+='<h4>Files · '+other.length+'</h4>'+other.map((f,i)=>`<div class="it" data-f="${i}">${badge(f)}<span class="nm">${esc(f.name)}</span><small>${f.size!=null?kb(f.size):''}</small></div>`).join('');
+  if(other.length)b+='<h4>Files · '+other.length+'</h4>'+other.map((f,i)=>`<div class="it" data-f="${i}">${badge(f)}<span class="nm">${esc(f.name)}</span><small>${f.size!=null?kb(f.size):''}</small><button class="cpr" title="Copy path">${ic('copy',13)}</button></div>`).join('');
   {const NS=notesOf(n);if(NS.length)b+='<h4>Notes · '+NS.length+'</h4>'+NS.map((x,i)=>`<div class="it nrow" data-n="${i}"><span class="nsw" style="background:${esc(x.color)}"></span><span class="nm">${esc(x.text.split('\n')[0]||'(empty note)')}</span></div>`).join('');}
   if(!sf.length&&!fl.length&&!notesOf(n).length)b+='<p class="note" style="padding:0 6px">Empty folder</p>';
   else b+=`<p class="phint">${n.drive?'Drag to reorder, or drop on a folder to move.':'Drag to reorder.'}</p>`;
@@ -37,7 +37,8 @@ function showPop(n,anchor){
   const ra=pa.querySelector('[data-a=rd]');if(ra)ra.onclick=()=>openFile(rd);
   const ta=pa.querySelector('[data-a=tg]');if(ta)ta.onclick=()=>{openSet.has(n.path)?closeDeep(n):openSet.add(n.path);hidePop();drawDiagram(false)};
   const act=(a,fn)=>{const x=pa.querySelector('[data-a='+a+']');if(x)x.onclick=fn};
-  act('lnk',()=>copyLink(n));act('nf',()=>newFolder(n));act('nm',()=>newNote(n));act('up',()=>uploadTo(n));act('rn',()=>renameItem(n));act('del',()=>trashItem(n));
+  act('lnk',()=>copyLink(n));act('cp',()=>copyPath(n));
+  pb.querySelectorAll('.cpr').forEach(x=>x.onclick=e=>{e.stopPropagation();const r=x.closest('.it');copyPath(r.dataset.s!=null?sf[+r.dataset.s]:other[+r.dataset.f])});act('nf',()=>newFolder(n));act('nm',()=>newNote(n));act('up',()=>uploadTo(n));act('rn',()=>renameItem(n));act('del',()=>trashItem(n));
   pop.querySelector('[data-a=close]').onclick=hidePop;
   pop.querySelector('[data-a=fav]').onclick=()=>{setMeta(n,{fav:!M.fav});reopenPop(n)};
   pop.querySelector('[data-a=cus]').onclick=()=>customize(n);
