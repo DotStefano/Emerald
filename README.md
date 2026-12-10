@@ -13,7 +13,10 @@ Es un solo archivo (`index.html`), sin servidor propio: los archivos viajan de G
 - **PDF**: miniaturas, búsqueda de texto, zoom (Ctrl/⌘ + rueda), texto seleccionable y salto a página
 - **Imágenes**: zoom con la rueda, arrastrar para mover, rotar, tamaño real 1:1, pantalla completa y galería de la carpeta (← →)
 - Excel y CSV
+- **R Markdown y Quarto** (`.Rmd`, `.qmd`): cabecera con título, autor y fecha; cada chunk en su propio bloque con nombre, opciones (`echo=FALSE`, `eval=FALSE`…), número de líneas, botón de copiar y plegar. El R en línea (`` `r …` ``) se marca aparte.
+- **Scripts de R**: se dividen en bloques según las secciones de RStudio (`# Título ----`) o `# %%`
 - Código (R, Python, LaTeX, JSON…) con colores de sintaxis
+- **Temas de código**: botón **Tema** en el panel del archivo (GitHub, Atom One, Monokai, Nord, Dracula, Solarized, Tokyo Night…). Se recuerda en ese navegador.
 - Google Docs, Sheets y Slides, como texto o tabla
 
 **Escribir** (solo en Google Drive)

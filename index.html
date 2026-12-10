@@ -6,7 +6,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" id="hlCss" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
 <style>
 /* Diseño: claro y sobrio (tema Traction) · Archivo para texto, JetBrains Mono para datos · íconos de línea · un acento por rama */
 :root{--bg:#FAFBFC;--canvas:#F3F5F8;--panel:#FFFFFF;--fg:#111827;--fg2:#374151;--mut:#6B7280;--faint:#9CA3AF;--line:#E5E8EC;--line2:#D5DAE1;
@@ -77,11 +77,12 @@ main{min-width:0;display:flex;flex-direction:column;position:relative}
 .md h1,.md h2,.md h3{color:var(--fg);letter-spacing:-.01em;line-height:1.25}.md h1{font-size:1.7rem}.md h2{font-size:1.3rem;margin-top:2em}
 .md img{max-width:100%;border-radius:8px;border:1px solid var(--line)}
 .md table{border-collapse:collapse;font-size:13px}.md td,.md th{border:1px solid var(--line);padding:.3rem .6rem}
-.md pre{background:var(--panel);border:1px solid var(--line);padding:.8rem 1rem;border-radius:8px;overflow:auto;font-size:12.5px}
+.md pre{border:1px solid var(--line);padding:.8rem 1rem;border-radius:8px;overflow:auto;font-size:12.5px}
 .md code{font-family:var(--mono);font-size:.86em}
 .md a.wl{color:var(--accent);cursor:pointer;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
-pre.code{margin:0;font:12.5px/1.6 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto}
-pre.code code.hljs{background:transparent;padding:0}
+pre.code{margin:0;font:12.5px/1.6 var(--mono);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto}
+pre.code code,pre.code code.hljs,.md pre code.hljs{background:transparent!important;padding:0!important}
+.md pre:not(.hljs),pre.code:not(.hljs){background:var(--panel)}
 .imgv{max-width:100%;max-height:80vh;display:block;margin:auto;background:#fff;border-radius:8px;box-shadow:var(--sh2)}
 table.grid{border-collapse:separate;border-spacing:0;font:12px var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:8px}
 table.grid td,table.grid th{border-bottom:1px solid var(--line);padding:5px 10px;white-space:nowrap;max-width:22rem;overflow:hidden;text-overflow:ellipsis;text-align:left}
@@ -270,6 +271,7 @@ const SV={
  rotate:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
  full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
  bg:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h6V3M9 15h6V9h6M15 21v-6M3 15h6v6"/>',
+ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
  star:'<path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9z"/>',
  palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.7-1.7h2A5.5 5.5 0 0 0 22 11c0-5-4.5-9-10-9z"/>',
  group:'<rect x="3" y="3" width="18" height="18" rx="4" stroke-dasharray="3 3"/>',
@@ -389,7 +391,8 @@ async function openFile(leaf){
   v.innerHTML='<p class="note">Cargando…</p>'; v.scrollTop=0;
   try{
     if(dv&&(GOOGLE_NATIVE.test(dv.mime)||['docx','doc','pptx','ppt','odt'].includes(e)))return showDriveText(leaf);
-    if(e==='md')return showMd(await leafText(leaf),leaf);
+    if(['rmd','qmd','rmarkdown'].includes(e))return showRmd(await leafText(leaf),leaf);
+    if(e==='md'){const t=await leafText(leaf);return /```+\s*\{\w/.test(t)?showRmd(t,leaf):showMd(t,leaf)}
     if(['png','jpg','jpeg','gif','webp','svg','bmp'].includes(e))return showImage(leaf);
     if(e==='pdf')return showPdf(await leafBuf(leaf),leaf).catch(err=>dv?showDriveText(leaf):Promise.reject(err));
     if(['xlsx','xls','xlsm'].includes(e))return showXlsx(await leafBuf(leaf));
@@ -398,14 +401,78 @@ async function openFile(leaf){
     if(leaf.size>3e6)return v.innerHTML='<p class="note">Archivo grande sin vista previa.</p>';
     const txt=await leafText(leaf);
     if(/\u0000/.test(txt.slice(0,2000)))return v.innerHTML=`<div class="empty">Sin vista previa para .${esc(e)}<p class="note">Ábrelo en su programa.</p></div>`;
+    if(e==='r')return showRScript(txt);
     const lang={r:'r',py:'python',json:'json',js:'javascript',sh:'bash',tex:'latex',yml:'yaml',yaml:'yaml',html:'xml',css:'css',sql:'sql'}[e];
     const html=lang&&hljs.getLanguage(lang)?hljs.highlight(txt,{language:lang}).value:esc(txt);
-    v.innerHTML=`<pre class="code"><code class="hljs">${html}</code></pre>`;
+    v.innerHTML=`<pre class="code hljs"><code>${html}</code></pre>`;if(lang)addThemeButton();
   }catch(err){
     v.innerHTML=`<p class="note">No se pudo mostrar: ${esc(err&&err.code?driveMsg(err):String(err))}</p>`}
 }
 
 function find(name){const k=name.trim().toLowerCase().split('|')[0].split('#')[0];return byName.get(k)||byName.get(k.split('/').pop())}
+// ---------- chunks de R con formato y temas de código ----------
+const HL_THEMES=[['auto','Automático (claro / oscuro)'],['github','GitHub'],['github-dark','GitHub Dark'],['github-dark-dimmed','GitHub Dimmed'],['atom-one-light','Atom One Light'],['atom-one-dark','Atom One Dark'],['xcode','Xcode'],['vs','Visual Studio'],['vs2015','VS 2015'],['stackoverflow-light','Stack Overflow'],['nord','Nord'],['monokai','Monokai'],['tokyo-night-light','Tokyo Night Light'],['tokyo-night-dark','Tokyo Night'],['base16/solarized-light','Solarized Light'],['base16/solarized-dark','Solarized Dark'],['base16/dracula','Dracula'],['base16/gruvbox-dark-medium','Gruvbox']];
+let hlTheme=(()=>{try{return localStorage.getItem('emerald.hl')||'auto'}catch(e){return 'auto'}})();
+function applyHl(){const dark=matchMedia('(prefers-color-scheme:dark)').matches,t=hlTheme==='auto'?(dark?'github-dark':'github'):hlTheme;
+  $('#hlCss').href=`https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/${t}.min.css`}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyHl);applyHl();
+function themeButton(){
+  const w=document.createElement('div');w.className='favw';
+  w.innerHTML=`<button class="btn" id="hlBtn" title="Tema del código">${ic('palette',14)}Tema</button><div class="menu" id="hlMenu"></div>`;
+  const mn=w.querySelector('.menu'),draw=()=>mn.innerHTML='<p class="mh">Tema del código</p>'+HL_THEMES.map(([k,n])=>`<button class="fv hlt${k===hlTheme?' on':''}" data-k="${k}"><span class="ck2">${k===hlTheme?'✓':''}</span><span>${n}</span></button>`).join('');
+  w.querySelector('#hlBtn').onclick=()=>{draw();mn.classList.toggle('on')};
+  mn.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;hlTheme=b.dataset.k;try{localStorage.setItem('emerald.hl',hlTheme)}catch(_){}applyHl();draw()});
+  document.addEventListener('pointerdown',function f(e){if(!w.isConnected)return document.removeEventListener('pointerdown',f);if(!w.contains(e.target))mn.classList.remove('on')});
+  return w;
+}
+function addThemeButton(){const a=document.querySelector('#bar .acts');if(a&&!a.querySelector('#hlBtn'))a.prepend(themeButton())}
+const HL_LANG={r:'r',python:'python',py:'python',bash:'bash',sh:'bash',sql:'sql',julia:'julia',js:'javascript',css:'css',yaml:'yaml',stan:'cpp',cpp:'cpp',rcpp:'cpp',tex:'latex'};
+function hl(code,lang){const l=HL_LANG[(lang||'').toLowerCase()]||lang;try{return l&&hljs.getLanguage(l)?hljs.highlight(code,{language:l}).value:esc(code)}catch(e){return esc(code)}}
+function chunkHtml(lang,head,code,title){
+  // cabecera de knitr: {r nombre, echo=FALSE}; opciones de Quarto: líneas #| clave: valor
+  let label='',opts=[];
+  const parts=(head||'').split(',').map(s=>s.trim()).filter(Boolean);
+  if(parts[0]&&!parts[0].includes('='))label=parts.shift();
+  opts=parts.map(p=>p.replace(/\s*=\s*/,'='));
+  const lines=code.split('\n');while(lines.length&&/^\s*#\|/.test(lines[0])){const m=lines.shift().replace(/^\s*#\|\s*/,'');const [k,...v]=m.split(':');
+    if(k.trim()==='label')label=v.join(':').trim();else opts.push(k.trim()+'='+v.join(':').trim())}
+  code=lines.join('\n').replace(/\s+$/,'');
+  const off=opts.some(o=>/^(eval)=(FALSE|F|false)$/.test(o));
+  const chips=opts.map(o=>`<span class="cop${/=(FALSE|F|false)$/.test(o)?' no':''}">${esc(o)}</span>`).join('');
+  return `<figure class="chunk${off?' off':''}"><figcaption><span class="lg">${esc((lang||'code').toUpperCase())}</span>${title?`<b class="ttl2">${esc(title)}</b>`:label?`<b>${esc(label)}</b>`:''}<span class="chips">${chips}</span>${off?'<span class="cop no">no se ejecuta</span>':''}<span class="sp"></span><small>${code?code.split('\n').length:0} líneas</small><button class="cc" title="Copiar">${ic('copy',13)}</button><button class="cf" title="Plegar">${ic('chev',13)}</button></figcaption><pre class="code hljs"><code>${hl(code,lang)}</code></pre></figure>`;
+}
+function wireChunks(v){
+  v.querySelectorAll('.chunk').forEach(f=>{
+    f.querySelector('.cc').onclick=e=>{e.stopPropagation();navigator.clipboard.writeText(f.querySelector('code').innerText).then(()=>toast('Código copiado'))};
+    f.querySelector('figcaption').onclick=()=>f.classList.toggle('fold');
+  });
+  addThemeButton();
+}
+function showRmd(src,leaf){
+  let meta={};
+  src=src.replace(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/,(m,y)=>{y.split('\n').forEach(l=>{const k=l.match(/^(title|subtitle|author|date|output|format):\s*(.*)$/);if(k)meta[k[1]]=k[2].replace(/^["']|["']$/g,'')});return ''});
+  const chunks=[];
+  src=src.replace(/^[ \t]*(`{3,})[ \t]*\{(\w+)[ \t,]*([^}]*)\}[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*\1[ \t]*$/gm,(m,f,lang,head,code)=>{chunks.push(chunkHtml(lang,head,code));return `\n\n<div data-chunk="${chunks.length-1}"></div>\n\n`});
+  src=src.replace(/`r ([^`\n]+)`/g,(m,e)=>`<code class="inr" title="R en línea">${esc(e)}</code>`);
+  showMd(src,leaf);
+  const v=$('#view');
+  v.querySelectorAll('[data-chunk]').forEach(d=>{d.outerHTML=chunks[+d.dataset.chunk]});
+  if(meta.title||meta.author){const hd=document.createElement('header');hd.className='rmdh';
+    hd.innerHTML=`<h1>${esc(meta.title||leaf.name)}</h1>${meta.subtitle?`<p class="sub">${esc(meta.subtitle)}</p>`:''}<p class="mt">${[meta.author,meta.date,(meta.output||meta.format||'').split(':')[0]].filter(Boolean).map(esc).join(' · ')}</p>`;
+    v.querySelector('article').prepend(hd)}
+  wireChunks(v);
+}
+function showRScript(txt){
+  // secciones de RStudio (# Título ----), de knitr::spin (## ---- nombre) o # %%
+  const lines=txt.split('\n'),secs=[];let cur={title:'',lines:[]};
+  for(const l of lines){const m=l.match(/^#+\s*(?:%%\s*)?(.*?)\s*(?:-{4,}|={4,}|#{4,})\s*$/)||l.match(/^#\s*%%\s*(.*)$/)||l.match(/^##\s*-{4}\s*(.*?)\s*-*\s*$/);
+    if(m){if(cur.lines.join('').trim()||cur.title)secs.push(cur);cur={title:(m[1]||'').replace(/-+$/,'').trim()||'Sección',lines:[]}}else cur.lines.push(l)}
+  secs.push(cur);
+  const v=$('#view');
+  v.innerHTML=`<div class="rscript">${secs.filter(s=>s.title||s.lines.join('').trim()).map(s=>chunkHtml('r','',s.lines.join('\n').replace(/^\n+/,''),s.title)).join('')}</div>`;
+  wireChunks(v);
+}
+
 function showMd(src,leaf){
   src=src.replace(/^---\n[\s\S]*?\n---\n/,'');
   src=src.replace(/!\[\[([^\]]+)\]\]/g,(m,n)=>{const l=find(n);return l&&/\.(png|jpe?g|gif|webp|svg)$/i.test(l.name)?`<img data-k="${esc(n)}" alt="${esc(n)}">`:`<a class="wl" data-t="${esc(n)}">${esc(n)}</a>`});
@@ -414,7 +481,8 @@ function showMd(src,leaf){
   v.querySelectorAll('img').forEach(img=>{const s=img.dataset.k||img.getAttribute('src');if(s&&!/^(blob|data|https?):/.test(s)){const l=find(decodeURIComponent(s));if(l)leafUrl(l).then(u=>img.src=u).catch(()=>img.alt='⚠ '+img.alt)}});
   v.querySelectorAll('a').forEach(a=>{const h=a.getAttribute('href');if(h&&!/^(https?|mailto):/.test(h)&&!a.dataset.t)a.dataset.t=decodeURIComponent(h);if(/^https?:/.test(h||''))a.target='_blank'});
   v.querySelectorAll('a[data-t]').forEach(a=>{a.classList.add('wl');a.removeAttribute('href');a.onclick=()=>{const l=find(a.dataset.t);l?openFile(l):a.title='No encontrado'}});
-  v.querySelectorAll('pre code').forEach(c=>hljs.highlightElement(c));
+  v.querySelectorAll('pre code').forEach(c=>{hljs.highlightElement(c);c.parentNode.classList.add('hljs')});
+  if(v.querySelector('pre'))addThemeButton();
 }
 function table(rows){
   rows=rows.slice(0,1000);const h=rows[0]||[];
@@ -1011,7 +1079,7 @@ async function showQl(el,leaf){
     if(e==='md'||native)return put(`<article class="md qmd">${marked.parse(native?esc(t.slice(0,2500)):t.slice(0,2500))}</article>`);
     if(e==='ipynb'){try{t=JSON.parse(t).cells.map(c=>[].concat(c.source).join('')).join('\n\n')}catch(_){}}
     const lines=t.split('\n').slice(0,28).join('\n');
-    put(`<pre class="qcode"><code>${esc(lines)}</code></pre>`);
+    put(`<pre class="qcode hljs"><code>${esc(lines)}</code></pre>`);
     try{const co=body.querySelector('code');hljs.highlightElement(co)}catch(_){}
   }catch(err){console.warn('vista rápida',err);put('<p class="qn">No se pudo generar la vista rápida.</p>')}
 }
@@ -1388,5 +1456,26 @@ foreignObject.tk .card:not(.root):not(.stack){border-color:var(--c);box-shadow:0
 #ql .qload{height:60px;background:linear-gradient(90deg,transparent,var(--hov),transparent);background-size:200% 100%;animation:qls 1s linear infinite}
 @keyframes qls{from{background-position:200% 0}to{background-position:-200% 0}}
 #qlBtn{color:var(--faint)}#qlBtn.on{color:var(--accent)}
+</style>
+<style>
+/* chunks */
+.chunk{margin:1.1rem 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.chunk figcaption{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 10px;border-bottom:1px solid var(--line);font:11px var(--mono);color:var(--mut);cursor:pointer;user-select:none;background:var(--panel)}
+.chunk .lg{font-weight:700;letter-spacing:.04em;color:#fff;background:#2563EB;border-radius:4px;padding:1px 6px;font-size:10px}
+.chunk b{color:var(--fg);font-weight:600}.chunk .ttl2{font:600 12.5px var(--sans,inherit);font-family:inherit}
+.chunk .chips{display:flex;gap:4px;flex-wrap:wrap}
+.cop{padding:1px 6px;border-radius:4px;background:var(--hov);color:var(--fg2)}.cop.no{background:color-mix(in srgb,#D97706 14%,transparent);color:#B45309}
+.chunk .sp{flex:1}.chunk small{color:var(--faint);font-size:10.5px}
+.chunk figcaption button{width:22px;height:22px;border:0;background:none;border-radius:5px;color:var(--mut);display:grid;place-items:center;cursor:pointer;padding:0}
+.chunk figcaption button:hover{background:var(--hov);color:var(--fg)}
+.chunk .cf svg{transition:transform .15s}.chunk.fold .cf svg{transform:rotate(-90deg)}.chunk.fold pre{display:none}.chunk.fold figcaption{border-bottom:0}
+.chunk pre.code{border:0;border-radius:0;margin:0}
+.chunk.off pre{opacity:.6}
+.rscript{display:flex;flex-direction:column}.rscript .chunk{margin:0 0 12px}
+.md code.inr{background:color-mix(in srgb,#2563EB 10%,transparent);color:#2563EB;padding:1px 5px;border-radius:4px}
+.md code.inr::before{content:"r ";opacity:.55}
+.rmdh{border-bottom:1px solid var(--line);margin-bottom:1.2rem;padding-bottom:.8rem}.rmdh h1{margin:0 0 .2rem}.rmdh .sub{margin:0;color:var(--fg2);font-size:1.05em}.rmdh .mt{margin:.4rem 0 0;font:12px var(--mono);color:var(--mut)}
+#hlMenu{width:250px}#hlMenu .mh{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:6px 8px}
+#hlMenu .fv{padding:6px 8px;font-size:13px}#hlMenu .ck2{width:14px;color:var(--accent);font-weight:700}#hlMenu .fv.on{background:var(--sel)}
 </style>
 </body></html>
