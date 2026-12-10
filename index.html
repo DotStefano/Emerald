@@ -123,6 +123,7 @@ table.grid th{position:sticky;top:-24px;background:var(--hov);font-weight:600;co
   <span class="sp"></span>
   <div class="favw"><button class="btn" id="favBtn" title="Carpetas favoritas"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9z"/></svg>Favoritos<span id="favN"></span></button><div id="favMenu" class="menu"></div></div>
   <span class="chip" id="dState" title="Doble clic: cambiar de carpeta"></span>
+  <button class="btn icon" id="qlBtn"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <button class="btn" id="dBtn"></button>
   <label class="btn icon" for="pick" title="Abrir una carpeta local"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></label>
 </header>
@@ -338,7 +339,7 @@ function mk(n,d,f,open){
     li.append(row,sub);
   }else{
     row.innerHTML=`<span class="tw"></span>${badge(n)}<span>${esc(n.name)}</span>`;
-    row.onclick=()=>openFile(n); li.append(row);
+    row.onclick=()=>openFile(n); quickLook(row,n); li.append(row);
   }
   return li;
 }
@@ -623,7 +624,7 @@ function drawDiagram(fit){
       const shown=D.files.slice(0,8);
       div.innerHTML=shown.map((f,i)=>`<div class="f" data-i="${i}" title="${esc(f.name)}">${badge(f)}<span>${esc(f.name)}</span></div>`).join('')+
         (D.files.length>8?`<div class="f" data-more="1" style="color:var(--mut);font:11px var(--mono)">+ ${D.files.length-8} más</div>`:'');
-      div.querySelectorAll('.f[data-i]').forEach(x=>{x.onclick=e=>{e.stopPropagation();openFile(shown[+x.dataset.i])};if(shown[+x.dataset.i].drive)makeDraggable(x,shown[+x.dataset.i])});
+      div.querySelectorAll('.f[data-i]').forEach(x=>{x.removeAttribute('title');quickLook(x,shown[+x.dataset.i]);x.onclick=e=>{e.stopPropagation();openFile(shown[+x.dataset.i])};if(shown[+x.dataset.i].drive)makeDraggable(x,shown[+x.dataset.i])});
       const more=div.querySelector('[data-more]');if(more)more.onclick=()=>listFolder(D.n);
     }else{
       const n=D.n,ns=subs(n).length,nf=files(n).length,op=isOpen(n),rd=readme(n),M=metaOf(n);
@@ -841,8 +842,8 @@ function showPop(n,anchor){
   pop.querySelector('.acts')?.remove();pop.querySelector('.ph').insertAdjacentHTML('afterend',actsHtml);
   const pb=pop.querySelector('.pb');pb.innerHTML=b;pb.scrollTop=0;const pa=pop.querySelector('.acts');
   pb.querySelectorAll('img[data-g]').forEach(im=>{const f=imgs[+im.dataset.g];leafUrl(f).then(u=>im.src=u).catch(()=>{});im.onclick=()=>openFile(f)});
-  pb.querySelectorAll('[data-f]').forEach(x=>{const f=other[+x.dataset.f];x.onclick=()=>openFile(f);makeDraggable(x,f);sortTarget(x,n,f)});
-  pb.querySelectorAll('img[data-g]').forEach(x=>makeDraggable(x,imgs[+x.dataset.g]));
+  pb.querySelectorAll('[data-f]').forEach(x=>{const f=other[+x.dataset.f];quickLook(x,f);x.onclick=()=>openFile(f);makeDraggable(x,f);sortTarget(x,n,f)});
+  pb.querySelectorAll('img[data-g]').forEach(x=>{makeDraggable(x,imgs[+x.dataset.g]);quickLook(x,imgs[+x.dataset.g]);x.removeAttribute('title')});
   pb.querySelectorAll('[data-s]').forEach(x=>{const k=sf[+x.dataset.s];makeDraggable(x,k);sortTarget(x,n,k);dropTarget(x,k)});
   pb.querySelectorAll('.tagc').forEach(x=>x.onclick=()=>setFilter(x.dataset.t));
   pb.querySelectorAll('[data-s]').forEach(x=>x.addEventListener('click',()=>focusFolder(sf[+x.dataset.s])));
@@ -960,6 +961,66 @@ function drawNotes(){
 function place(fo,d){d3.select(fo).attr('x',d.x).attr('y',d.y).attr('width',d.w).attr('height',d.h)}
 const confirmDel=()=>confirm('¿Borrar esta nota?');
 $('#zNote').onclick=()=>addNote();
+
+// ---------- vista rápida al pasar el ratón sobre un archivo ----------
+let qlOn=(()=>{try{return localStorage.getItem('emerald.ql')!=='0'}catch(e){return true}})(),qlT=null,qlHideT=null,qlTok=0,qlFor=null;
+const QL_TXT=/\.(txt|r|rmd|qmd|py|ipynb|js|ts|json|tex|bib|ya?ml|toml|sh|sql|html?|css|xml|log|ini|cfg|do|sas|m|jl|c|cpp|h|java|tsv|csv|md)$/i;
+function qlBox(){let b=$('#ql');if(!b){b=document.createElement('div');b.id='ql';document.body.appendChild(b);
+  b.addEventListener('mouseenter',()=>clearTimeout(qlHideT));b.addEventListener('mouseleave',qlHide)}return b}
+function qlHide(){clearTimeout(qlT);clearTimeout(qlHideT);qlHideT=setTimeout(()=>{qlTok++;qlFor=null;$('#ql')?.classList.remove('on')},120)}
+function quickLook(el,leaf){
+  el.addEventListener('mouseenter',()=>{if(!qlOn||dragX)return;clearTimeout(qlHideT);clearTimeout(qlT);
+    qlT=setTimeout(()=>showQl(el,leaf),qlFor?80:450)});
+  el.addEventListener('mouseleave',qlHide);
+  el.addEventListener('pointerdown',()=>{clearTimeout(qlT);qlTok++;$('#ql')?.classList.remove('on');qlFor=null});
+}
+function qlPlace(b,el){
+  const r=el.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;
+  let x=r.right+12;if(x+w>innerWidth-8)x=r.left-w-12;if(x<8)x=Math.max(8,Math.min(innerWidth-w-8,r.left));
+  let y=r.top+r.height/2-h/2;y=Math.max(8,Math.min(innerHeight-h-8,y));
+  if(x===r.left){y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8}
+  b.style.left=x+'px';b.style.top=y+'px';
+}
+async function showQl(el,leaf){
+  if(!el.isConnected)return;
+  const tok=++qlTok,b=qlBox(),e=ext(leaf.name),big=leaf.size!=null&&leaf.size>15e6,native=leaf.drive&&GOOGLE_NATIVE.test(leaf.drive.mime||'');
+  qlFor=leaf;
+  b.innerHTML=`<div class="qh">${badge(leaf)}<b title="${esc(leaf.name)}">${esc(leaf.name)}</b><small>${leaf.size!=null?kb(leaf.size):''}</small></div><div class="qb"><div class="qload"></div></div><div class="qf">Clic para abrir</div>`;
+  b.classList.add('on');qlPlace(b,el);
+  const body=b.querySelector('.qb'),put=html=>{if(tok!==qlTok)return false;body.innerHTML=html;qlPlace(b,el);return true};
+  try{
+    if(big)return put('<p class="qn">Archivo grande: ábrelo para verlo.</p>');
+    if(IMG.test(leaf.name)){const u=await leafUrl(leaf);if(tok!==qlTok)return;
+      const img=new Image();img.onload=()=>{if(put('')){body.appendChild(img);body.classList.add('qimg');qlPlace(b,el);
+        b.querySelector('.qh small').textContent=img.naturalWidth+' × '+img.naturalHeight+' px'+(leaf.size!=null?' · '+kb(leaf.size):'')}};img.src=u;return}
+    body.classList.remove('qimg');
+    if(e==='pdf'&&!native){
+      pdfjsLib.GlobalWorkerOptions.workerSrc=pdfjsLib.GlobalWorkerOptions.workerSrc||'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf=await pdfjsLib.getDocument({data:await leafBuf(leaf)}).promise;if(tok!==qlTok)return;
+      const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),sc=300/v0.width*devicePixelRatio,vp=pg.getViewport({scale:sc});
+      const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.width='300px';
+      await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      if(put(`<div class="qpdf"></div><p class="qn">${pdf.numPages} ${pdf.numPages>1?'páginas':'página'}</p>`))body.querySelector('.qpdf').appendChild(c);
+      qlPlace(b,el);return}
+    if(['xlsx','xls','xlsm'].includes(e)){const wb=XLSX.read(await leafBuf(leaf));const sh=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(sh,{header:1,blankrows:false}).slice(0,10);
+      return put(`<p class="qn">Hoja «${esc(wb.SheetNames[0])}»${wb.SheetNames.length>1?' · '+wb.SheetNames.length+' hojas':''}</p>`+qlTable(rows))}
+    if(native&&leaf.drive.mime.endsWith('.presentation')||(!native&&!QL_TXT.test(leaf.name)))return put('<p class="qn">Sin vista rápida para este tipo de archivo.</p>');
+    let t=await leafText(leaf);if(tok!==qlTok)return;t=t.slice(0,6000);
+    if(e==='csv'||e==='tsv'||(native&&leaf.drive.mime.endsWith('.spreadsheet')))return put(qlTable(Papa.parse(t.trim(),{skipEmptyLines:true}).data.slice(0,10)));
+    if(e==='md'||native)return put(`<article class="md qmd">${marked.parse(native?esc(t.slice(0,2500)):t.slice(0,2500))}</article>`);
+    if(e==='ipynb'){try{t=JSON.parse(t).cells.map(c=>[].concat(c.source).join('')).join('\n\n')}catch(_){}}
+    const lines=t.split('\n').slice(0,28).join('\n');
+    put(`<pre class="qcode"><code>${esc(lines)}</code></pre>`);
+    try{const co=body.querySelector('code');hljs.highlightElement(co)}catch(_){}
+  }catch(err){console.warn('vista rápida',err);put('<p class="qn">No se pudo generar la vista rápida.</p>')}
+}
+function qlTable(rows){if(!rows.length)return '<p class="qn">Vacío</p>';
+  return '<div class="qtab"><table>'+rows.map((r,i)=>'<tr>'+[...r].slice(0,8).map(c=>`<${i?'td':'th'}>${esc(c==null?'':String(c)).slice(0,40)}</${i?'td':'th'}>`).join('')+'</tr>').join('')+'</table></div>'}
+function qlToggle(){qlOn=!qlOn;try{localStorage.setItem('emerald.ql',qlOn?'1':'0')}catch(e){}
+  $('#qlBtn').classList.toggle('on',qlOn);$('#qlBtn').title=qlOn?'Vista rápida activada: pasa el ratón sobre un archivo':'Vista rápida desactivada';if(!qlOn)qlHide()}
+$('#qlBtn').onclick=qlToggle;$('#qlBtn').classList.toggle('on',qlOn);
+addEventListener('wheel',()=>{if(qlFor)qlHide()},{passive:true});
 
 $('#zIn').onclick=()=>svgSel&&svgSel.transition().call(zoom.scaleBy,1.25);
 $('#zOut').onclick=()=>svgSel&&svgSel.transition().call(zoom.scaleBy,.8);
@@ -1305,5 +1366,27 @@ foreignObject.tk .card:not(.root):not(.stack){border-color:var(--c);box-shadow:0
 .wreset{justify-content:center}
 .col.cus{background:var(--c);position:relative}
 .col.cus::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(from 90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);-webkit-mask:radial-gradient(circle,transparent 9px,#000 9.5px);mask:radial-gradient(circle,transparent 9px,#000 9.5px)}
+</style>
+<style>
+/* vista rápida */
+#ql{position:fixed;z-index:55;width:340px;max-height:420px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh3);overflow:hidden;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .12s,transform .12s;pointer-events:none}
+#ql.on{opacity:1;transform:none;pointer-events:auto}
+#ql .qh{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+#ql .qh b{flex:1;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ql .qh small{font:10.5px var(--mono);color:var(--faint);white-space:nowrap}
+#ql .qb{overflow:hidden;min-height:60px;position:relative;flex:1}
+#ql .qb.qimg{display:grid;place-items:center;background:repeating-conic-gradient(var(--hov) 0 25%,transparent 0 50%) 0 0/16px 16px}
+#ql .qb.qimg img{max-width:100%;max-height:330px;display:block}
+#ql .qpdf{padding:12px 20px 4px;background:var(--canvas);display:grid;place-items:center}#ql .qpdf canvas{box-shadow:var(--sh2);background:#fff;max-height:300px;object-fit:contain;object-position:top}
+#ql .qn{font:11px var(--mono);color:var(--mut);margin:8px 12px}
+#ql .qcode{margin:0;padding:10px 12px;font:11px/1.5 var(--mono);white-space:pre;overflow:hidden;max-height:330px;background:none}
+#ql .qcode code{background:none;padding:0}
+#ql .qmd{padding:10px 14px;font-size:12px;max-height:330px;overflow:hidden;zoom:.92}
+#ql .qtab{overflow:hidden;padding:6px}#ql table{border-collapse:collapse;font:11px var(--mono);width:100%}
+#ql th,#ql td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}#ql th{color:var(--fg);background:var(--hov)}
+#ql .qf{font:10.5px var(--mono);color:var(--faint);padding:6px 12px;border-top:1px solid var(--line);flex:none}
+#ql .qload{height:60px;background:linear-gradient(90deg,transparent,var(--hov),transparent);background-size:200% 100%;animation:qls 1s linear infinite}
+@keyframes qls{from{background-position:200% 0}to{background-position:-200% 0}}
+#qlBtn{color:var(--faint)}#qlBtn.on{color:var(--accent)}
 </style>
 </body></html>

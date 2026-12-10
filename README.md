@@ -32,6 +32,7 @@ Es un solo archivo (`index.html`), sin servidor propio: los archivos viajan de G
 - **Favoritos**: estrella en la viñeta; el menú **Favoritos** lleva directo a cada una.
 - **Botones +** al pasar el ratón sobre una tarjeta: el de abajo crea una subcarpeta, el de la derecha una carpeta al mismo nivel.
 - **Orden manual**: arrastra las filas de la viñeta para ordenarlas.
+- **Vista rápida**: al pasar el ratón sobre un archivo aparece una previsualización: imagen, primera página del PDF, Markdown, código, CSV, Excel o Docs/Sheets de Google. Se activa o desactiva con el botón del ojo, arriba.
 - **Notas adhesivas**: doble clic en el lienzo, o el botón de nota abajo a la derecha. Se arrastran por la franja superior, se redimensionan desde la esquina y cambian de color.
 - **Color del lienzo**: botón de paleta abajo a la derecha, con rueda de color RGB (también para el color de las notas y de las carpetas).
 
