@@ -241,7 +241,9 @@ foreignObject.tk .card:not(.root):not(.stack){border-color:var(--c);box-shadow:0
 #pop .it.dropb{box-shadow:inset 0 2px 0 var(--accent)}#pop .it.dropa{box-shadow:inset 0 -2px 0 var(--accent)}
 #pop .it.dropok{background:var(--sel);outline:1px dashed var(--accent)}
 .favw{position:relative}
-#favBtn #favN{font:11px var(--mono);color:var(--mut)}#favBtn #favN:empty{display:none}
+#favBtn{padding:0 10px;gap:5px}#favBtn #favN{font:500 12px var(--mono);color:var(--mut)}
+#favBtn.has svg{fill:#F5B301;stroke:#D99A00}#favBtn.has #favN{color:var(--fg)}
+#favMenu{right:0;left:auto;width:300px;max-height:60vh;overflow:auto}
 .menu{position:absolute;right:0;top:40px;width:300px;max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh3);padding:6px;display:none;z-index:20}
 .menu.on{display:block}
 .fv{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px;border-radius:8px;cursor:pointer;text-align:left;color:var(--fg)}
@@ -415,7 +417,7 @@ foreignObject.tk .card:not(.root):not(.stack){border-color:var(--c);box-shadow:0
 #recMenu .fv small,#moreMenu .fv small{display:block;color:var(--mut);font-size:11.5px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:250px}
 #recMenu .fv b{font-weight:500;font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:250px}
 #recMenu .fv.clr,#moreMenu .fv{font-size:13px}#recMenu .fv.clr{color:var(--mut);justify-content:center;border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:4px}
-#recMenu .mh,#moreMenu .mh{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:8px 8px 4px}
+#recMenu .mh,#moreMenu .mh,#favMenu .mh{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:8px 8px 4px}
 #moreMenu .fv{padding:7px 8px}#moreMenu .ck2{width:14px;color:var(--accent);font-weight:700}#moreMenu .fv.on{background:var(--sel)}
 .bibbar{display:flex;align-items:center;gap:12px;padding:14px 18px 10px;position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--line)}
 .bibbar .search{flex:1;max-width:380px}.bibt{overflow:auto;padding:0 6px 20px}

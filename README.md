@@ -144,7 +144,7 @@ A local folder can be viewed and customized, but not modified.
 | Folder actions | Popover buttons: new folder, new file, upload, rename, trash |
 | Filter | Type in **Filter folders**; `#tag` searches by tag. Esc clears it. |
 | Icon, color, tags, group | Palette button in the popover |
-| Favorites | Star in the popover; they appear in **Search** when the box is empty |
+| Favorites | Star in the popover. The **★ N** button in the header lists them all; click one to go to it. They also appear in **Search** when the box is empty |
 | Attach a note to a folder | Chain button in the note's top strip, then click the folder. A dashed line is drawn and the note appears in the folder's popover. The same button lets you go to the folder, change it or detach. |
 | Sticky note | Double-click empty canvas, or the note button at the bottom right |
 | Canvas color | Palette button at the bottom right |

@@ -158,7 +158,7 @@ function setFilter(q){$('#dfq').value=q;if(!$('#app').classList.contains('dg'))s
 function tagList(){$('#tlist').innerHTML=allTags().map(t=>`<option value="#${esc(t)}">`).join('')+STATUS.map(x=>`<option value="@${x[1].toLowerCase().replace(/\s/g,'')}">${x[1]}</option>`).join('')}
 // favorites
 function favList(){const out=[];if(root)walk(root,n=>{if(metaOf(n).fav)out.push(n)});return out}
-function favCount(){const k=favList().length;$('#favN').textContent=k||''}
+function favCount(){const k=favList().length;$('#favN').textContent=k;$('#favW').hidden=!root;$('#favBtn').classList.toggle('has',k>0);$('#favBtn').title=k?k+(k>1?' favorite folders':' favorite folder'):'Favorite folders: star a folder from its popover'}
 function cardEl(n){const fo=[...document.querySelectorAll('#nodes foreignObject')].find(fo=>fo.__data__&&fo.__data__.data.kind==='dir'&&fo.__data__.data.n===n);return fo&&{fo,card:fo.querySelector('.card'),d:fo.__data__}}
 function focusFolder(n,pop=true){
   if(!$('#app').classList.contains('dg'))setMode('dg');
@@ -249,8 +249,8 @@ function customize(n){
   q('[data-k=tags]').focus();
 }
 $('#favBtn').onclick=e=>{const mn=$('#favMenu');if(!mn.classList.toggle('on'))return;const L=favList();
-  mn.innerHTML=L.length?L.map((n,i)=>`<button class="fv" data-i="${i}">${folderIc(n,16)}<span><b>${esc(n.name)}</b><small>${esc(root.name+'/'+(n.path.split('/').slice(0,-1).join('/')))}</small></span></button>`).join('')
-    :`<p class="note" style="padding:8px">${root?'Star folders from their popover to keep them here.':'Open a folder first.'}</p>`;
+  mn.innerHTML=(L.length?`<p class="mh">Favorites · ${L.length}</p>`:'')+(L.length?L.map((n,i)=>`<button class="fv" data-i="${i}">${folderIc(n,16)}<span><b>${esc(n.name)}</b><small>${esc([root.name,...n.path.split('/').slice(0,-1)].join(' / '))}</small></span></button>`).join('')
+    :`<p class="note" style="padding:8px">${root?'No favorites yet. Click a folder and press the ☆ in its window to add it here.':'Open a folder first.'}</p>`);
   mn.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{mn.classList.remove('on');focusFolder(L[+b.dataset.i])})};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.favw'))$('#favMenu').classList.remove('on')});
 let fqT;$('#dfq').addEventListener('input',()=>{clearTimeout(fqT);fqT=setTimeout(applyFilter,200)});
