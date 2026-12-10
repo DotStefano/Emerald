@@ -67,6 +67,7 @@ La carpeta local se puede ver y personalizar, pero no modificar.
 | Filtrar | Escribe en **Filtrar carpetas**; `#etiqueta` busca por etiqueta. Esc lo borra. |
 | Ícono, color, etiquetas, grupo | Botón de paleta en la viñeta |
 | Favoritos | Estrella en la viñeta; luego el menú **Favoritos** |
+| Unir una nota a una carpeta | Botón de cadena en la franja superior de la nota, luego clic en la carpeta. Se dibuja una línea discontinua y la nota aparece en la viñeta de la carpeta. El mismo botón permite ir a la carpeta, cambiarla o separarla. |
 | Nota adhesiva | Doble clic en el lienzo vacío, o botón de nota abajo a la derecha |
 | Color del lienzo | Botón de paleta abajo a la derecha |
 | Ordenar o mover | Arrastra una fila: sobre otra fila la reordena, sobre una carpeta la mueve |

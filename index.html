@@ -215,7 +215,7 @@ table.grid th{position:sticky;top:-24px;background:var(--hov);font-weight:600;co
   #close,#wide{display:none}.app.dg #close,.app.dg #wide{display:grid}
   .app.dg #pane.wide{width:100vw}
   </style>
-  <div id="diagram"><svg id="svg"><g id="vp"><g id="clusters"></g><g id="links"></g><g id="nodes"></g><g id="sticky"></g></g></svg>
+  <div id="diagram"><svg id="svg"><g id="vp"><g id="clusters"></g><g id="links"></g><g id="nlinks"></g><g id="nodes"></g><g id="sticky"></g><path id="nltmp"/></g></svg>
     <button id="listBtn" title="Lista de archivos"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
     <div id="dfilter"><svg class="i" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><input id="dfq" placeholder="Filtrar carpetas o #etiqueta" list="tlist" autocomplete="off"><datalist id="tlist"></datalist><small id="dfn"></small><button id="dfx" title="Quitar filtro"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div id="pop"><div class="ph"></div><div class="pb"></div></div>
@@ -283,6 +283,7 @@ const SV={
  bg:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h6V3M9 15h6V9h6M15 21v-6M3 15h6v6"/>',
  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
  star:'<path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8l-5.8 3.1 1.1-6.5L2.6 9.8l6.5-.9z"/>',
  palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.7-1.7h2A5.5 5.5 0 0 0 22 11c0-5-4.5-9-10-9z"/>',
  group:'<rect x="3" y="3" width="18" height="18" rx="4" stroke-dasharray="3 3"/>',
@@ -741,7 +742,7 @@ function drawDiagram(fit){
     }
     el.appendChild(div);
   });
-  drawClusters(h);paintTrunk();drawNotes();drawMini(h);
+  lastH=h;drawClusters(h);paintTrunk();drawNotes();drawMini(h);
   if(fit)fitView(h);
 }
 // ---------- personalización: favoritos, ícono, color, etiquetas, grupos y orden ----------
@@ -930,7 +931,8 @@ function showPop(n,anchor){
   if(sf.length)b+='<h4>Carpetas · '+sf.length+'</h4>'+sf.map((k,i)=>`<div class="it" data-s="${i}"><span class="fo">${folderIc(k,15)}</span><span class="nm">${esc(k.name)}</span><small>${k.count}</small></div>`).join('');
   if(imgs.length)b+='<h4>Imágenes · '+imgs.length+'</h4><div class="th">'+imgs.slice(0,9).map((f,i)=>`<img data-g="${i}" title="${esc(f.name)}" alt="">`).join('')+'</div>';
   if(other.length)b+='<h4>Archivos · '+other.length+'</h4>'+other.map((f,i)=>`<div class="it" data-f="${i}">${badge(f)}<span class="nm">${esc(f.name)}</span><small>${f.size!=null?kb(f.size):''}</small></div>`).join('');
-  if(!sf.length&&!fl.length)b+='<p class="note" style="padding:0 6px">Carpeta vacía</p>';
+  {const NS=notesOf(n);if(NS.length)b+='<h4>Notas · '+NS.length+'</h4>'+NS.map((x,i)=>`<div class="it nrow" data-n="${i}"><span class="nsw" style="background:${esc(x.color)}"></span><span class="nm">${esc(x.text.split('\n')[0]||'(nota vacía)')}</span></div>`).join('');}
+  if(!sf.length&&!fl.length&&!notesOf(n).length)b+='<p class="note" style="padding:0 6px">Carpeta vacía</p>';
   else b+=`<p class="phint">${n.drive?'Arrastra para ordenar, o suelta sobre una carpeta para mover.':'Arrastra para ordenar.'}</p>`;
   pop.querySelector('.acts')?.remove();pop.querySelector('.ph').insertAdjacentHTML('afterend',actsHtml);
   const pb=pop.querySelector('.pb');pb.innerHTML=b;pb.scrollTop=0;const pa=pop.querySelector('.acts');
@@ -939,6 +941,7 @@ function showPop(n,anchor){
   pb.querySelectorAll('img[data-g]').forEach(x=>{makeDraggable(x,imgs[+x.dataset.g]);quickLook(x,imgs[+x.dataset.g]);x.removeAttribute('title')});
   pb.querySelectorAll('[data-s]').forEach(x=>{const k=sf[+x.dataset.s];makeDraggable(x,k);sortTarget(x,n,k);dropTarget(x,k)});
   pb.querySelectorAll('.tagc').forEach(x=>x.onclick=()=>setFilter(x.dataset.t));
+  {const NS=notesOf(n);pb.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>centerNote(NS[+x.dataset.n]))}
   pb.querySelectorAll('[data-s]').forEach(x=>x.addEventListener('click',()=>focusFolder(sf[+x.dataset.s])));
   const ra=pa.querySelector('[data-a=rd]');if(ra)ra.onclick=()=>openFile(rd);
   const ta=pa.querySelector('[data-a=tg]');if(ta)ta.onclick=()=>{openSet.has(n.path)?closeDeep(n):openSet.add(n.path);hidePop();drawDiagram(false)};
@@ -1035,25 +1038,73 @@ function drawNotes(){setTimeout(()=>drawMini());
     const fo=en.append('foreignObject');
     fo.each(function(d){
       const el=document.createElement('div');el.className='sticky';el.dataset.id=d.id;
-      el.innerHTML=`<div class="sh"><button class="sc" title="Color">${ic('palette',13)}</button><span class="sg"></span><button class="sx" title="Borrar nota">${ic('x',13)}</button></div><textarea placeholder="Escribe aquí…"></textarea><span class="sr" title="Cambiar tamaño"></span>`;
+      el.innerHTML=`<div class="sh"><button class="sc" title="Color">${ic('palette',13)}</button><button class="sl" title="Unir a una carpeta">${ic('link',13)}</button><span class="sg"></span><button class="sx" title="Borrar nota">${ic('x',13)}</button></div><textarea placeholder="Escribe aquí…"></textarea><span class="sr" title="Cambiar tamaño"></span>`;
       const ta=el.querySelector('textarea');ta.value=d.text;
       ta.oninput=()=>{noteById(d.id).text=ta.value;saveMeta()};
       ta.addEventListener('keydown',e=>e.stopPropagation());
       el.querySelector('.sx').onclick=async()=>{if(ta.value.trim()&&!confirmDel())return;META.notes=META.notes.filter(n=>n.id!==d.id);saveMeta();drawNotes()};
+      el.querySelector('.sl').onclick=e=>{e.stopPropagation();const nt=noteById(d.id);
+        if(!nt.folder)return startLink(d.id);
+        const f=nodeByKey(nt.folder),r=e.currentTarget.getBoundingClientRect(),m=document.createElement('div');m.className='menu on nmenu';
+        m.style.cssText=`position:fixed;left:${r.left}px;top:${r.bottom+6}px;width:230px`;
+        m.innerHTML=`<p class="mh">Unida a «${esc(f?f.name:'carpeta borrada')}»</p>${f?`<button class="fv" data-a="go">${ic('folder',15)}<span>Ir a la carpeta</span></button>`:''}<button class="fv" data-a="ch">${ic('link',15)}<span>Unir a otra carpeta</span></button><button class="fv" data-a="rm">${ic('x',15)}<span>Separar</span></button>`;
+        document.body.appendChild(m);
+        const off=ev=>{if(!m.contains(ev.target)){m.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true));
+        m.onclick=ev=>{const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;m.remove();
+          if(a==='go')focusFolder(f);if(a==='ch')startLink(d.id);if(a==='rm'){delete nt.folder;saveMeta();metaRev++;drawNotes()}}};
       el.querySelector('.sc').onclick=e=>colorWheel(e.currentTarget,noteById(d.id).color,c=>{noteById(d.id).color=c;saveMeta();drawNotes()},{title:'Color de la nota',presets:NOTE_COLS,left:1});
       const drag=(handle,fn)=>handle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();e.stopPropagation();
         handle.setPointerCapture(e.pointerId);const k=d3.zoomTransform($('#svg')).k,n=noteById(d.id),o={x:e.clientX,y:e.clientY,n:{...n}};el.classList.add('moving');
-        handle.onpointermove=ev=>{fn(n,o.n,(ev.clientX-o.x)/k,(ev.clientY-o.y)/k);place(this,n)};
+        handle.onpointermove=ev=>{fn(n,o.n,(ev.clientX-o.x)/k,(ev.clientY-o.y)/k);place(this,n);drawNoteLinks()};
         handle.onpointerup=()=>{handle.onpointermove=null;el.classList.remove('moving');saveMeta()}});
       drag(el.querySelector('.sh'),(n,o,dx,dy)=>{n.x=Math.round(o.x+dx);n.y=Math.round(o.y+dy)});
       drag(el.querySelector('.sr'),(n,o,dx,dy)=>{n.w=Math.max(140,Math.round(o.w+dx));n.h=Math.max(90,Math.round(o.h+dy))});
       this.appendChild(el);
     });return fo})
-  .each(function(d){place(this,d);const el=this.firstChild;el.style.setProperty('--n',d.color);el.classList.toggle('dk',luma(d.color)<.3)});
+  .each(function(d){place(this,d);const el=this.firstChild;el.style.setProperty('--n',d.color);el.classList.toggle('dk',luma(d.color)<.3);el.classList.toggle('linked',!!d.folder)});
+  drawNoteLinks();
 }
 function place(fo,d){d3.select(fo).attr('x',d.x).attr('y',d.y).attr('width',d.w).attr('height',d.h)}
 const confirmDel=()=>confirm('¿Borrar esta nota?');
 $('#zNote').onclick=()=>addNote();
+// ---------- unir notas a carpetas ----------
+let linkFrom=null;
+function nodeByKey(k){let f=null;if(root)walk(root,n=>{if(!f&&n.kids&&mkey(n)===k)f=n});return f}
+function edgePt(r,tx,ty){ // punto del borde del rectángulo r en dirección a (tx,ty)
+  const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy;if(!dx&&!dy)return [cx,cy];
+  const s=Math.min(Math.abs((r.w/2)/(dx||1e-9)),Math.abs((r.h/2)/(dy||1e-9)));return [cx+dx*s,cy+dy*s]}
+function drawNoteLinks(){
+  const L=[];
+  if(lastH&&!filterQ)for(const nt of META.notes||[]){if(!nt.folder)continue;
+    const n=nodeByKey(nt.folder);if(!n)continue;
+    let d=null,a=n,direct=true;
+    while(a&&!(d=lastH.descendants().find(x=>x.data.kind==='dir'&&x.data.n===a))){a=a===root?null:parentOf(a);direct=false}
+    if(!d)continue;
+    const rc={x:d.x-W/2,y:d.y,w:W,h:d.hh},rn={x:nt.x,y:nt.y,w:nt.w,h:nt.h};
+    const [x1,y1]=edgePt(rn,rc.x+rc.w/2,rc.y+rc.h/2),[x2,y2]=edgePt(rc,rn.x+rn.w/2,rn.y+rn.h/2);
+    const mx=(x1+x2)/2;L.push({id:nt.id,c:nt.color,direct,p:`M${x1},${y1}C${mx},${y1} ${mx},${y2} ${x2},${y2}`,x2,y2});
+  }
+  const g=d3.select('#nlinks').selectAll('g').data(L,d=>d.id).join(en=>{const g=en.append('g');g.append('path').attr('class','nlp');g.append('circle').attr('r',4.5).attr('class','nld');return g});
+  g.classed('ind',d=>!d.direct);const dk=c=>`color-mix(in srgb,${c} 55%,#334155)`;g.select('path').attr('d',d=>d.p).style('stroke',d=>dk(d.c));g.select('circle').attr('cx',d=>d.x2).attr('cy',d=>d.y2).style('fill',d=>dk(d.c));
+}
+function startLink(id){
+  linkFrom=id;$('#diagram').classList.add('linking');
+  toast('Haz clic en la carpeta a la que quieres unir la nota · Esc para cancelar');
+}
+function endLink(){linkFrom=null;$('#diagram').classList.remove('linking');d3.select('#nltmp').attr('d',null)}
+$('#diagram').addEventListener('pointermove',e=>{if(!linkFrom)return;const nt=noteById(linkFrom);if(!nt)return endLink();
+  const r=$('#svg').getBoundingClientRect(),[wx,wy]=d3.zoomTransform($('#svg')).invert([e.clientX-r.left,e.clientY-r.top]),[x1,y1]=edgePt({x:nt.x,y:nt.y,w:nt.w,h:nt.h},wx,wy);
+  d3.select('#nltmp').attr('d',`M${x1},${y1}L${wx},${wy}`).style('stroke',nt.color)});
+$('#diagram').addEventListener('click',e=>{if(!linkFrom)return;
+  const fo=e.target.closest('#nodes foreignObject'),d=fo&&fo.__data__;
+  e.stopPropagation();e.preventDefault();
+  if(d&&d.data.kind==='dir'){const nt=noteById(linkFrom);nt.folder=mkey(d.data.n);saveMeta();toast('Nota unida a «'+d.data.n.name+'»');endLink();drawNotes();metaRev++}
+  else if(!e.target.closest('.sticky'))endLink()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&linkFrom)endLink()});
+function notesOf(n){const k=mkey(n);return (META.notes||[]).filter(x=>x.folder===k)}
+function centerNote(nt){if(filterQ)setFilter('');hidePop();svgSel.transition().duration(450).call(zoom.translateTo,nt.x+nt.w/2,nt.y+nt.h/2);
+  setTimeout(()=>{const el=document.querySelector(`.sticky[data-id="${nt.id}"]`);if(el){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900)}},460)}
+
 
 // ---------- vista rápida al pasar el ratón sobre un archivo ----------
 let qlOn=(()=>{try{return localStorage.getItem('emerald.ql')!=='0'}catch(e){return true}})(),qlT=null,qlHideT=null,qlTok=0,qlFor=null;
@@ -1753,5 +1804,19 @@ foreignObject.tk .card:not(.root):not(.stack){border-color:var(--c);box-shadow:0
 #mini:hover #miniX{display:grid}#miniX:hover{color:var(--fg)}#miniX svg{width:12px;height:12px}
 #zMini.on{color:var(--accent)}
 .app.dg.lst #mini{left:352px}
+</style>
+<style>
+/* notas unidas a carpetas */
+.nlp{fill:none;stroke-width:2.2;stroke-dasharray:6 5;opacity:.9}
+#nlinks g.ind .nlp{opacity:.45}
+.nld{stroke:var(--panel);stroke-width:2}
+#nltmp{fill:none;stroke-width:2;stroke-dasharray:5 5;pointer-events:none}
+#diagram.linking #svg{cursor:crosshair}
+#diagram.linking foreignObject .card:not(.stack):hover{outline:2px dashed var(--accent);outline-offset:3px}
+.sticky.linked .sl{opacity:.9!important}
+.sticky.flash{animation:nflash .9s}
+@keyframes nflash{0%,100%{box-shadow:0 1px 2px rgba(0,0,0,.12),0 8px 20px -8px rgba(0,0,0,.28)}40%{box-shadow:0 0 0 4px var(--accent),0 8px 20px -8px rgba(0,0,0,.28)}}
+.nmenu .mh{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--faint);margin:6px 8px}.nmenu .fv{padding:7px 8px;font-size:13px}
+#pop .nsw{width:14px;height:14px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
 </style>
 </body></html>
