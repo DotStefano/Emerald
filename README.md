@@ -14,6 +14,7 @@
   &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
   &nbsp;·&nbsp; <img alt="version" src="https://img.shields.io/badge/version-1.2.0-064E3B">
   <img alt="static site" src="https://img.shields.io/badge/static-GitHub%20Pages-059669">
+  <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-34D399">
 </p>
 
 <p align="center">
@@ -299,6 +300,12 @@ The current version is shown in the header, on the welcome screen and at the bot
 
 Emerald follows [semantic versioning](https://semver.org): major for changes that break saved data or links, minor for new features, patch for fixes.
 
+## License
+
+Emerald is free software, released under the [GNU General Public License v3.0](LICENSE) or any later version. You can use, study, change and share it. If you distribute a modified version, it must stay under the same license, with its source code available.
+
+The libraries loaded from CDNs keep their own licenses (d3, marked, highlight.js, PapaParse, pdf.js: BSD, MIT or Apache 2.0; SheetJS Community Edition: Apache 2.0). The Geist fonts are under the SIL Open Font License.
+
 ---
 
-Made by [Stefano Simonetti Macaya](https://github.com/DotStefano).
+Made by [Stefano Simonetti Macaya](https://github.com/DotStefano). Copyright © 2026 Stefano Simonetti Macaya.
