@@ -150,10 +150,10 @@ async function searchFolders(){
   $('#dmsg').textContent='Searching…';$('#dres').innerHTML='';
   try{
     const fs=await findFolders($('#dq').value.trim());
-    $('#dmsg').textContent=fs.length?'Pick the folder:':'No folders with that name.';
+    $('#dmsg').textContent=fs.length?($('#dq').value.trim()?'Pick the folder:':'Recently changed folders. Pick one, or search by name:'):'No folders with that name.';
     fs.forEach(f=>{const li=document.createElement('li');
       const a=document.createElement('span');a.style.cssText='display:flex;gap:10px;align-items:center';a.innerHTML=ic('folder',16)+'<span></span>';a.lastChild.textContent=f.name;
-      const s=document.createElement('small');s.textContent=f.modifiedTime?'modified '+String(f.modifiedTime).slice(0,10):'';
+      const s=document.createElement('small');s.textContent=tabWith('gdrive',f)?'open in another tab':f.modifiedTime?'modified '+String(f.modifiedTime).slice(0,10):'';
       li.append(a,s);li.onclick=()=>{$('#dlg').classList.remove('on');loadDrive({id:f.id,name:f.name})};$('#dres').appendChild(li)});
   }catch(e){$('#dmsg').textContent=driveMsg(e)}
 }
@@ -163,9 +163,11 @@ async function driveButton(){
   try{
     await getToken(true);
     if(saved&&saved.prov==='gdrive'&&saved.folder&&saved.folder.id&&!tabWith('gdrive',saved.folder))return loadDrive(saved.folder);
-    const fs=await findFolders('Doctorado',true);
-    if(fs.length===1)return loadDrive({id:fs[0].id,name:fs[0].name});
-    showDialog();
+    const other=TABS.some(t=>t!==curTab&&t.prov==='gdrive'&&t.folder); // Drive is already open in another tab: let them pick a different folder
+    if(!other){const fs=await findFolders('Doctorado',true);
+      if(fs.length===1)return loadDrive({id:fs[0].id,name:fs[0].name})}
+    showDialog(other?'Pick another Drive folder for this tab. Recently changed folders are listed; search to find others.':null);
+    if(other){$('#dq').value='';searchFolders()}
   }catch(e){showDialog(driveMsg(e))}
 }
 // Header button: refresh; reconnect the last cloud; or choose one
