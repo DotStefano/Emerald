@@ -39,6 +39,8 @@ Es un solo archivo (`index.html`), sin servidor propio: los archivos viajan de G
 - **Notas adhesivas**: doble clic en el lienzo, o el botón de nota abajo a la derecha. Se arrastran por la franja superior, se redimensionan desde la esquina y cambian de color.
 - **Color del lienzo**: botón de paleta abajo a la derecha, con rueda de color RGB (también para el color de las notas y de las carpetas).
 
+**Carga instantánea**: Emerald guarda en el navegador una copia de la estructura de carpetas (solo nombres y metadatos, no el contenido de los archivos). Al abrir la app el diagrama aparece al momento, con un punto ámbar y «copia de HH:MM»; **Actualizar** trae los cambios de Drive.
+
 La personalización se guarda en `.emerald.json` dentro de la carpeta raíz de Drive, así que se ve igual en cualquier PC. Con una carpeta local se guarda en el navegador.
 
 La carpeta local se puede ver y personalizar, pero no modificar.
@@ -51,6 +53,8 @@ La carpeta local se puede ver y personalizar, pero no modificar.
 | Abrir una carpeta del computador | **Carpeta local**, o el ícono del portátil arriba a la derecha |
 | Cambiar de carpeta de Drive | Doble clic en el nombre de la carpeta, arriba a la derecha |
 | Recargar desde Drive | **Actualizar** |
+| Buscar en todo | **Buscar** en la cabecera, Ctrl K (⌘K en Mac) o `/`. Encuentra carpetas, archivos, `#etiquetas` y notas adhesivas; ↑ ↓ para moverse, ↵ para abrir. Vacía, muestra los próximos plazos y los favoritos. |
+| Fecha límite | En **Personalizar**: fecha y qué vence. La tarjeta muestra la cuenta atrás: ámbar a 14 días, roja a 3 días o vencida. |
 | Lista de archivos | Botón de lista arriba a la izquierda del lienzo: abre una viñeta flotante con el árbol de archivos; se puede ampliar o cerrar |
 | Centrar | Botón de mira abajo a la derecha: centra la carpeta seleccionada |
 | Lupa | Botón de lupa abajo a la derecha: un círculo que amplía lo que hay bajo el ratón. La rueda cambia el aumento (×1,5 a ×8); Esc la cierra |
