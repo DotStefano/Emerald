@@ -234,3 +234,61 @@ async function showTrash(){
     const cl=m.close;m.box.querySelector('[data-no]').onclick=()=>{cl();if(m.dirty)refreshDrive()};
   }catch(e){m.body.innerHTML=`<p class="note">Could not read the trash: ${esc(driveMsg(e))}</p>`}
 }
+
+// ---------- busy indicator: a spinner with what is happening (uploads, ZIPs, writes) ----------
+function busy(text,frac,indet){
+  const b=$('#busy');b.querySelector('.bt').textContent=text;b.title=text;
+  const p=b.querySelector('.bp i');b.classList.toggle('nobar',frac==null);
+  if(frac!=null)p.style.width=Math.round(Math.max(.03,Math.min(1,frac))*100)+'%';
+  b.classList.toggle('pulse',!!indet);b.classList.add('on');
+}
+function busyDone(){$('#busy').classList.remove('on')}
+function busyOn(){return $('#busy').classList.contains('on')}
+
+// ---------- download a file, or a folder as a ZIP ----------
+// Google Docs, Sheets and Slides come down as Word, Excel and PowerPoint; drawings as PDF
+const DLX={'application/vnd.google-apps.document':['application/vnd.openxmlformats-officedocument.wordprocessingml.document','.docx'],
+  'application/vnd.google-apps.spreadsheet':['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.xlsx'],
+  'application/vnd.google-apps.presentation':['application/vnd.openxmlformats-officedocument.presentationml.presentation','.pptx'],
+  'application/vnd.google-apps.drawing':['application/pdf','.pdf']};
+async function dlBlob(leaf){ // -> [blob, file name]
+  if(leaf.file)return [leaf.file,leaf.name];
+  const d=leaf.drive,x=prov==='gdrive'&&DLX[d.mime];
+  if(x)return [await gfetch(`${API}/files/${encodeURIComponent(d.id)}/export?mimeType=${encodeURIComponent(x[0])}`,true),leaf.name.replace(/\.(docx?|xlsx?|pptx?|pdf)$/i,'')+x[1]];
+  if(prov==='gdrive'&&GOOGLE_NATIVE.test(d.mime||''))throw {code:'skip',message:'Google '+String(d.mime).split('.').pop()+' files cannot be downloaded'};
+  return [blobCache.get(d.id)||await gDownload(d),leaf.name];
+}
+function saveBlob(blob,name){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+function downloadItem(x){if(!x)return;return x.kids?downloadFolder(x):downloadFile(x)}
+async function downloadFile(leaf){
+  busy('Downloading '+leaf.name+'…',null,true);
+  try{const [b,name]=await dlBlob(leaf);busyDone();saveBlob(b,name);toast('✓ Downloaded '+name)}
+  catch(e){busyDone();toast(e&&e.code==='skip'?e.message:'Could not download: '+driveMsg(e))}
+}
+let jszipP=null;
+function loadJSZip(){return jszipP||(jszipP=new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);
+  const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+  s.onload=()=>res(window.JSZip);s.onerror=()=>{jszipP=null;rej({code:'net',message:'could not load the ZIP library'})};document.head.appendChild(s)}))}
+async function downloadFolder(n){
+  const L=[];(function w(x){for(const k of x.kids.values())k.kids?w(k):L.push(k)})(n);
+  if(!L.length)return toast('“'+n.name+'” has no files to download');
+  const size=L.reduce((a,f)=>a+(f.size||0),0);
+  if((L.length>300||size>500e6)&&!await ask(`“${n.name}” has ${L.length} files${size?' ('+kb(size)+')':''}. Download them all as one ZIP? It may take a while, and the browser keeps it in memory until it is saved.`,null,'Download ZIP'))return;
+  busy('Preparing the ZIP…',0);
+  try{
+    const JSZip=await loadJSZip(),zip=new JSZip(),skipped=[];let i=0,got=0;
+    const base=n.path?n.path+'/':'',queue=[...L];
+    const worker=async()=>{while(queue.length){const f=queue.shift();
+      try{const [b,name]=await dlBlob(f);const rel=f.path.slice(base.length);zip.file(rel.slice(0,rel.length-f.name.length)+name,b,{date:f.mtime?new Date(f.mtime):undefined});got+=f.size||0}
+      catch(e){skipped.push(f.path.slice(base.length)+': '+(e&&e.code==='skip'?e.message:driveMsg(e)))}
+      i++;busy(`Downloading ${i} of ${L.length} · ${f.name}`,size?got/size*.9:i/L.length*.9)}};
+    await Promise.all([1,2,3,4].map(worker));
+    if(skipped.length)zip.file('_not-included.txt','These files could not be added to the ZIP:\n\n'+skipped.join('\n')+'\n');
+    const out=await zip.generateAsync({type:'blob',compression:'STORE'},m=>busy('Building the ZIP… '+Math.round(m.percent)+'%',.9+m.percent/1000));
+    busyDone();saveBlob(out,n.name+'.zip');
+    toast('✓ '+n.name+'.zip · '+(L.length-skipped.length)+' files'+(skipped.length?' · '+skipped.length+' left out (see _not-included.txt)':''));
+  }catch(e){busyDone();toast('Could not build the ZIP: '+driveMsg(e))}
+}

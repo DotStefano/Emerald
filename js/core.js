@@ -7,7 +7,7 @@ const SV={
  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>',
  chev:'<path d="m6 9 6 6 6-6"/>',
- x:'<path d="M18 6 6 18M6 6l12 12"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  fplus:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13h6"/>',
  nplus:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/>',
  up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
@@ -140,11 +140,11 @@ async function openFile(leaf){
     <div class="ttl"><b>${esc(leaf.name)}</b><small>${esc(leaf.path)}</small></div>
     <div class="acts"><span class="sz">${leaf.size!=null?kb(leaf.size):''}</span>
     ${dv&&EDITABLE.test(leaf.name)?`<button class="btn" id="fEdit">${ic('pen',14)}Edit</button>`:''}
-    ${compiledOf(leaf)?`<button class="btn" id="fOut" title="Open ${esc(compiledOf(leaf).name)}">${ic('ext',14)}View output</button>`:''}<button class="btn icon ghost" id="fCp" title="Copy the path of this file">${ic('copy',15)}</button><button class="btn icon ghost" id="fLnk" title="Copy direct link">${ic('link',15)}</button>${dv&&P().caps.history?`<button class="btn icon ghost" id="fHist" title="Version history">${ic('clock',15)}</button>`:''}
+    ${compiledOf(leaf)?`<button class="btn" id="fOut" title="Open ${esc(compiledOf(leaf).name)}">${ic('ext',14)}View output</button>`:''}<button class="btn icon ghost" id="fDl" title="Download this file">${ic('dl',15)}</button><button class="btn icon ghost" id="fCp" title="Copy the path of this file">${ic('copy',15)}</button><button class="btn icon ghost" id="fLnk" title="Copy direct link">${ic('link',15)}</button>${dv&&P().caps.history?`<button class="btn icon ghost" id="fHist" title="Version history">${ic('clock',15)}</button>`:''}
     ${dv?`<button class="btn icon ghost" id="fRen" title="Rename">${ic('ren')}</button><button class="btn icon ghost danger" id="fDel" title="Move to trash">${ic('trash')}</button>`:''}${link}</div>`;
   $('#close').onclick=()=>{$('#pane').classList.remove('on','wide');setHash(null)}; $('#pane').classList.add('on');
   $('#wide').onclick=()=>$('#pane').classList.toggle('wide');
-  $('#fLnk').onclick=()=>copyLink(leaf);$('#fCp').onclick=()=>copyPath(leaf);{const o=$('#fOut');if(o)o.onclick=()=>openFile(compiledOf(leaf))}{const h=$('#fHist');if(h)h.onclick=()=>showHistory(leaf)}setHash(leaf);pushRecent(leaf,'opened');
+  $('#fLnk').onclick=()=>copyLink(leaf);$('#fCp').onclick=()=>copyPath(leaf);$('#fDl').onclick=()=>downloadItem(leaf);{const o=$('#fOut');if(o)o.onclick=()=>openFile(compiledOf(leaf))}{const h=$('#fHist');if(h)h.onclick=()=>showHistory(leaf)}setHash(leaf);pushRecent(leaf,'opened');
   if(dv){const ed=$('#fEdit');if(ed)ed.onclick=()=>editFile(leaf);$('#fRen').onclick=()=>renameItem(leaf);$('#fDel').onclick=()=>trashItem(leaf)}
   v.innerHTML='<p class="note">Loading…</p>'; v.scrollTop=0;
   try{

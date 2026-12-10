@@ -152,6 +152,8 @@ A local folder can be viewed and customized, but not modified.
 | Reorder or move | Drag a row: onto another row to reorder, onto a folder to move |
 | View a file full width | Expand button next to the panel's X |
 | File actions | Panel buttons: **Edit**, rename, trash, **Drive** (open in Google Drive) |
+| Download | ⤓ button in a folder's popover (the whole folder as a ZIP, subfolders included), on each row of the popover (on hover) and in the file panel. Google Docs, Sheets and Slides download as Word, Excel and PowerPoint. Files that cannot be added are listed in `_not-included.txt` inside the ZIP |
+| Upload progress | While files upload, a box at the bottom shows a spinner, which file is going up and a progress bar |
 | Copy a path | Copy button next to the folder name at the top left (it follows the selected folder), in a folder's popover, on each row of the popover (on hover) and in the file panel. Copies `Doctorado/04_Datos/file.csv` |
 | Direct link | Chain button in the file panel or the folder popover. Copies a link (`…#f=folder/file` or `#d=folder`) that opens Emerald right there |
 | Recent | **Search** with an empty box: the last files opened or edited |

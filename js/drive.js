@@ -202,8 +202,8 @@ function ask(title,value,okText){ // own dialog (the viewer doesn't use the brow
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3500)}
 async function refreshDrive(){hidePop();await loadDrive(driveFolder)}
 async function writeOp(label,fn){
-  try{driveStatus(label+'…');await fn();toast('✓ '+label);await refreshDrive()}
-  catch(e){driveStatus();toast('Failed: '+driveMsg(e))}
+  try{driveStatus(label+'…');if(!busyOn())busy(label.replace(/^\d+ files? uploaded.*/,'Uploading')+'…');await fn();busyDone();toast('✓ '+label);await refreshDrive()}
+  catch(e){busyDone();driveStatus();toast('Failed: '+driveMsg(e))}
 }
 async function newFolder(n){
   const name=await ask('New folder inside “'+n.name+'”','');if(!name)return;
@@ -221,7 +221,11 @@ function multipart(meta,blob){
 }
 function uploadFiles(n,fs){
   writeOp(fs.length+(fs.length>1?' files uploaded to ':' file uploaded to ')+n.name,async()=>{
-    for(let i=0;i<fs.length;i++){driveStatus('Uploading '+(i+1)+'/'+fs.length+'…');await P().upload(n.drive,fs[i].name,fs[i])}});
+    const tot=fs.reduce((a,f)=>a+(f.size||0),0);let done=0;
+    for(let i=0;i<fs.length;i++){driveStatus('Uploading '+(i+1)+'/'+fs.length+'…');
+      busy(`Uploading ${fs.length>1?(i+1)+' of '+fs.length+' · ':''}${fs[i].name} → ${n.name}`,tot?done/tot:i/fs.length,true);
+      await P().upload(n.drive,fs[i].name,fs[i]);done+=fs[i].size||0}
+    busy('Uploaded. Refreshing…',1)});
 }
 function uploadTo(n){
   const inp=document.createElement('input');inp.type='file';inp.multiple=true;

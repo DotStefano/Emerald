@@ -551,4 +551,18 @@ body.hastabs{--tabsh:38px}body.hastabs #tabs{display:flex}
 #crumbCp{flex:none;width:20px;height:20px;border:0;border-radius:5px;background:none;color:var(--faint);display:grid;place-items:center;cursor:pointer;padding:0}
 #crumbCp:hover{background:var(--hov);color:var(--accent)}#crumbCp svg{width:13px;height:13px}
 #pop .it .cpr{display:none;width:22px;height:22px;margin-right:-2px;border:0;border-radius:5px;background:none;color:var(--mut);place-items:center;cursor:pointer;flex:none;padding:0}
+#pop .it .dlr{display:none;width:22px;height:22px;border:0;border-radius:5px;background:none;color:var(--mut);place-items:center;cursor:pointer;flex:none;padding:0}
+#pop .it:hover .dlr{display:grid}#pop .it .dlr:hover{background:var(--line);color:var(--accent)}
 #pop .it:hover .cpr{display:grid}#pop .it:hover small{display:none}#pop .it .cpr:hover{background:var(--line);color:var(--accent)}
+
+/* busy indicator: spinner + what is happening + progress */
+#busy{position:fixed;left:50%;bottom:70px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:41;display:flex;align-items:center;gap:10px;
+  min-width:260px;max-width:min(560px,90vw);padding:10px 14px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh3);transition:.2s;font-size:13px;color:var(--fg)}
+#busy.on{opacity:1;transform:translate(-50%,0)}
+#busy .sp{width:18px;height:18px;flex:none;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--accent) 22%,transparent);border-top-color:var(--accent);animation:emspin .8s linear infinite}
+#busy .bt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#busy .bp{position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+#busy .bp i{display:block;height:100%;width:3%;background:var(--accent);border-radius:2px;transition:width .3s}
+#busy.nobar .bp{display:none}#busy.pulse .bp i{animation:empulse 1.4s ease-in-out infinite alternate}
+@keyframes emspin{to{transform:rotate(360deg)}}@keyframes empulse{from{opacity:.45}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#busy .sp{animation-duration:2.4s}}
