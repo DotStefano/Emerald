@@ -86,8 +86,8 @@ function drawDiagram(fit){
   if(fit)fitView(h);
 }
 // ---------- customization: favorites, icon, color, tags, groups and order ----------
-// Saved in .emerald.json inside the Drive root folder (or in this browser for a local folder)
-let META={folders:{},order:{}},metaId=null,metaRev=0,trunk=null,filterQ='',FVIS=new Set(),FMATCH=new Set(),dragX=null;
+// Saved in .emerald.json inside the cloud root folder (or in this browser for a local folder)
+let META={folders:{},order:{}},metaId=null,metaP=null,metaRev=0,trunk=null,filterQ='',FVIS=new Set(),FMATCH=new Set(),dragX=null;
 const mkey=n=>n.drive?n.drive.id:'p:'+n.path;
 const metaOf=n=>META.folders[mkey(n)]||{};
 const LSM=()=>'emerald.meta.'+(root?root.name:'');
@@ -111,14 +111,14 @@ function saveMeta(){clearTimeout(metaT);metaT=setTimeout(async()=>{
   const txt=JSON.stringify(META),blob=()=>new Blob([txt],{type:'application/json'});
   cacheDrive();if(source!=='drive'){try{localStorage.setItem(LSM(),txt)}catch(e){}return}
   try{
-    if(metaId)await gfetch(`${UP}/${encodeURIComponent(metaId)}?uploadType=media&fields=id`,false,{method:'PATCH',body:blob(),headers:{'Content-Type':'application/json'}});
-    else metaId=(await multipart({name:'.emerald.json',parents:[root.drive.id],mimeType:'application/json'},blob())).id;
+    if(metaId)await P().update({id:metaId,p:metaP},blob());
+    else{const r=await P().upload(root.drive,'.emerald.json',blob(),'application/json');metaId=r.id;metaP=r.p||null}
   }catch(e){toast('Could not save customization: '+driveMsg(e))}},600)}
 async function loadMeta(items){
-  META={folders:{},order:{}};metaId=null;
+  META={folders:{},order:{}};metaId=null;metaP=null;
   try{
     if(items){const f=items.find(x=>x.title==='.emerald.json'&&x.parentId===root.drive.id);
-      if(f){metaId=f.id;META=JSON.parse(await (await gDownload({id:f.id,mime:'application/json'})).text())}}
+      if(f){metaId=f.id;metaP=f.p||null;META=JSON.parse(await (await gDownload({id:f.id,p:f.p,mime:'application/json'})).text())}}
     else{const t=localStorage.getItem(LSM());if(t)META=JSON.parse(t)}
   }catch(e){}
   META.folders=META.folders||{};META.order=META.order||{};META.notes=META.notes||[];
@@ -211,9 +211,9 @@ function reorder(n,x,target,after){
   metaChanged();reopenPop(n);
 }
 async function moveItem(x,to){
-  if(!x.drive||!to.drive)return toast('Moving files only works with Google Drive');
+  if(!x.drive||!to.drive)return toast('Moving files only works in a cloud folder');
   const from=parentOf(x);
-  writeOp('Moved to “'+to.name+'”',()=>gfetch(`${API}/files/${encodeURIComponent(x.drive.id)}?addParents=${encodeURIComponent(to.drive.id)}&removeParents=${encodeURIComponent(from.drive.id)}&fields=id`,false,{method:'PATCH',json:1,body:'{}'}));
+  writeOp('Moved to “'+to.name+'”',()=>P().move(x.drive,from.drive,to.drive));
 }
 // customization dialog
 const EMO=['📁','📂','🗂️','📚','📖','📝','✏️','📊','📈','🧪','🔬','🧬','🧫','💊','🩺','🏥','🎓','🏛️','💰','📅','✉️','💬','🎤','🖼️','💻','🐍','📦','⭐','🔥','✅','⚠️','🔒','🌍','💡','🎯','🧠','🗃️','🧾','📌','🚧'];

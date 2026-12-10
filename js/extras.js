@@ -51,10 +51,10 @@ function compiledOf(leaf){
 }
 // ======================= what's new =======================
 let NEW=[],NEWSET=new Set(),NEWREV=0;
-const SK=()=>'emerald.seen.'+(driveFolder?driveFolder.id:'');
+const SK=()=>'emerald.seen.'+(prov==='gdrive'?'':prov+':')+(driveFolder?driveFolder.id:'');
 function computeNews(){
   NEW=[];NEWSET=new Set();
-  if(source!=='drive'||!root||!driveFolder){$('#newBtn').hidden=true;return}
+  if(source!=='drive'||!root||!driveFolder||!P().caps.news){$('#newBtn').hidden=true;return}
   let seen=0;try{seen=+localStorage.getItem(SK())||0}catch(e){}
   if(!seen){try{localStorage.setItem(SK(),String(Date.now()))}catch(e){}$('#newBtn').hidden=true;return}
   (function w(n){for(const k of n.kids.values()){if(k.kids)w(k);else{const d=k.drive;if(d&&d.mtime&&!d.me&&Date.parse(d.mtime)>seen)NEW.push(k)}}})(root);
@@ -124,11 +124,11 @@ $('#moreBtn').onclick=()=>{const mn=$('#moreMenu');if(!mn.classList.toggle('on')
     <p class="mh">Export the diagram</p><button class="fv" data-x="png">${ic('down',15)}<span>PNG image</span></button><button class="fv" data-x="svg">${ic('down',15)}<span>SVG (editable in Illustrator or Inkscape)</span></button>
     <p class="mh">Appearance</p>${TH.map(t=>`<button class="fv${appTheme===t[0]?' on':''}" data-th="${t[0]}"><span class="ck2">${appTheme===t[0]?'✓':''}</span><span>${t[1]} theme</span></button>`).join('')}
     <button class="fv${qlOn?' on':''}" data-q><span class="ck2">${qlOn?'✓':''}</span><span>Quick look on hover<small>Preview files without opening them</small></span></button>
-    <p class="mh">Drive</p><button class="fv" data-t>${ic('trash',15)}<span>Trash</span></button>
+    <p class="mh">Cloud</p><button class="fv" data-c>${ic('cloud',15)}<span>Connect a cloud<small>Google Drive, Dropbox, OneDrive, WebDAV</small></span></button>${source==='drive'?`<button class="fv" data-f>${ic('folder',15)}<span>Switch folder in ${esc(P().label)}</span></button>`:''}${source==='drive'&&P().caps.trash?`<button class="fv" data-t>${ic('trash',15)}<span>Trash</span></button>`:''}
     <a class="ver" href="https://github.com/DotStefano/Emerald/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What changed in each version">Emerald v${APP_VERSION}</a>`;
   const V={board:showBoard,lvl:expandLevel,col:collapseAll};mn.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{mn.classList.remove('on');V[b.dataset.v]()});
   mn.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{mn.classList.remove('on');setTheme(b.dataset.th)});
   mn.querySelector('[data-q]').onclick=()=>{mn.classList.remove('on');qlToggle();toast(qlOn?'Quick look on':'Quick look off')};
   mn.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{mn.classList.remove('on');setLayout(b.dataset.l)});
   mn.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{mn.classList.remove('on');exportDiagram(b.dataset.x)});
-  mn.querySelector('[data-t]').onclick=()=>{mn.classList.remove('on');showTrash()}};
+  const T=mn.querySelector('[data-t]');if(T)T.onclick=()=>{mn.classList.remove('on');showTrash()};mn.querySelector('[data-c]').onclick=()=>{mn.classList.remove('on');showConnect()};const Fd=mn.querySelector('[data-f]');if(Fd)Fd.onclick=()=>{mn.classList.remove('on');pickFolder()}};

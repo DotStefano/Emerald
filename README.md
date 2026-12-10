@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>See a whole folder as a tree. Click a folder to look inside, click a file to read it.</b><br>
-  Works with Google Drive or a folder on your computer. No install, no server, no account of its own.
+  Works with Google Drive, Dropbox, OneDrive, your own cloud (Nextcloud, ownCloud, Seafile, Synology… via WebDAV) or a folder on your computer.<br>No install, no server, no account of its own.
 </p>
 
 <p align="center">
   <a href="https://dotstefano.github.io/Emerald/"><b>Open the app →</b></a>
   &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
-  &nbsp;·&nbsp; <img alt="version" src="https://img.shields.io/badge/version-1.0.0-064E3B">
+  &nbsp;·&nbsp; <img alt="version" src="https://img.shields.io/badge/version-1.1.0-064E3B">
   <img alt="static site" src="https://img.shields.io/badge/static-GitHub%20Pages-059669">
 </p>
 
@@ -34,16 +34,17 @@ Everything runs in your browser. Files travel from Google, or from your disk, st
 - **Organize**: tags, groups, colors, emoji, favorites, deadlines, statuses and a status board
 - **Canvas**: sticky notes that can be attached to folders, custom canvas color
 - **Find**: filter by name, `#tag` or `@status`; global search with Ctrl/⌘ K
-- **Drive**: edit, create, upload, move, rename, trash and restore; version history; "what's new" since your last visit
+- **Clouds**: Google Drive, Dropbox, OneDrive and any WebDAV server: edit, create, upload, move, rename and delete
+- **Google Drive extras**: version history, trash with restore, "what's new" since your last visit (also on OneDrive)
 
 ## Quick start
 
 1. Open <https://dotstefano.github.io/Emerald/>.
-2. Click **Connect Google Drive** and pick a folder, or click **Local folder** to open one from your computer.
+2. Click **Connect a cloud**, choose Google Drive, Dropbox, OneDrive or your own cloud, and pick a folder. Or click **Local folder** to open one from your computer.
 3. Click a folder card to see what is inside. Click a file to read it. Double-click a card to expand it in the tree.
 4. Press **Ctrl K** (⌘K on Mac) to search everything.
 
-> Google Drive access only works for accounts added as test users (see [Privacy](#privacy)). A local folder works for anyone, read-only.
+> On the public copy, Google Drive only works for accounts added as test users (see [Privacy](#privacy)), and Dropbox and OneDrive only once their app keys are set (see [Connect other clouds](#connect-other-clouds)). Your own cloud and a local folder work for anyone.
 
 <p align="center"><img src="docs/screenshot-welcome.png" width="70%" alt="Welcome screen"></p>
 
@@ -121,7 +122,8 @@ A local folder can be viewed and customized, but not modified.
 
 | Action | How |
 |---|---|
-| Connect Drive | **Connect Google Drive**. Opens the *Doctorado* folder if it finds exactly one with that name; otherwise lets you search for it. The folder is remembered in that browser. |
+| Connect a cloud | **Connect a cloud** on the welcome screen, **Cloud** in the header, or **⋯** menu → **Connect a cloud**. Google Drive opens the *Doctorado* folder if it finds exactly one with that name, otherwise lets you search; the other clouds let you browse to a folder. The last cloud and folder are remembered in that browser. |
+| Switch folder | Double-click the folder name at the top right, or **⋯** menu → **Switch folder** |
 | Open a folder on your computer | **Local folder**, or the laptop icon at the top right |
 | Switch Drive folder | Double-click the folder name at the top right |
 | Reload from Drive | **Refresh** |
@@ -161,7 +163,9 @@ A local folder can be viewed and customized, but not modified.
 
 ## Privacy
 
-- The repository contains only code. Your files stay in your Drive or on your disk, with the same permissions as always.
+- The repository contains only code. Your files stay in your cloud or on your disk, with the same permissions as always.
+- Emerald has no server: the browser talks straight to Google, Dropbox, Microsoft or your WebDAV server.
+- Sign-in tokens and WebDAV app passwords are kept only in the open tab (session storage) and are gone when you close it. The WebDAV address and user name are remembered in that browser; the password is not.
 - The Google app is in **Testing** mode: only accounts added as test users can connect their Drive.
 - Google's access grant is kept in the tab until you close it, or for one hour at most. On a shared computer, close the tab when you are done.
 - Google may show the warning "Google hasn't verified this app". Click **Continue**: the app is yours.
@@ -195,9 +199,70 @@ python3 -m http.server 8000
 
 Opening `index.html` by double-clicking (`file://`) does not work: Google blocks sign-in from local files.
 
+## Connect other clouds
+
+Dropbox and OneDrive need an app registered once by whoever hosts Emerald (free). Both use sign-in with PKCE, so no secret goes in the code. WebDAV needs nothing in the code, but the server must allow Emerald's address.
+
+In every case the **redirect URI** is the exact address of the app, for example `https://dotstefano.github.io/Emerald/` (and `http://localhost:8000/` for testing).
+
+<details>
+<summary><b>Dropbox</b></summary>
+
+1. At <https://www.dropbox.com/developers/apps>, **Create app** → *Scoped access* → *Full Dropbox*.
+2. **Permissions** tab: tick `files.metadata.read`, `files.metadata.write`, `files.content.read`, `files.content.write`, then **Submit**.
+3. **Settings** tab: add the redirect URI under *OAuth 2 → Redirect URIs*, and set *Allow public clients (Implicit Grant & PKCE)* to **Allow**.
+4. Copy the **App key** into `DROPBOX_APP_KEY` at the top of `js/cloud.js`.
+
+While the app is in *Development* status, only a limited number of Dropbox users can link it; that is enough for personal use.
+</details>
+
+<details>
+<summary><b>OneDrive</b> (personal, work or school)</summary>
+
+1. At <https://portal.azure.com>, open **Microsoft Entra ID → App registrations → New registration**.
+2. *Supported account types*: **Accounts in any organizational directory and personal Microsoft accounts**.
+3. *Redirect URI*: platform **Single-page application (SPA)**, and the app's address.
+4. Under **API permissions**, add Microsoft Graph *delegated* permissions `Files.ReadWrite`, `User.Read` and `offline_access`.
+5. Copy the **Application (client) ID** into `ONEDRIVE_CLIENT_ID` at the top of `js/cloud.js`.
+
+A work or school account may need its IT department to approve the app the first time.
+</details>
+
+<details>
+<summary><b>Your own cloud (WebDAV)</b>: Nextcloud, ownCloud, Seafile, Synology…</summary>
+
+Choose **Your own cloud (WebDAV)**, then give the WebDAV address, your user name and an **app password**:
+
+| Server | WebDAV address |
+|---|---|
+| Nextcloud | `https://<server>/remote.php/dav/files/<user>/` (Files → Settings → WebDAV) |
+| ownCloud | `https://<server>/remote.php/webdav/` |
+| Seafile | `https://<server>/seafdav/` (the administrator must enable SeafDAV) |
+| Synology | `https://<nas>:5006/` (enable *WebDAV Server* in the Package Center) |
+
+Browsers only let a page talk to another server if that server says so (**CORS**), and most servers don't by default. If connecting fails with a CORS message, the server's administrator has to add, for the WebDAV path:
+
+- `Access-Control-Allow-Origin: https://<your-user>.github.io`
+- `Access-Control-Allow-Methods: GET, PUT, DELETE, OPTIONS, PROPFIND, MKCOL, MOVE`
+- `Access-Control-Allow-Headers: Authorization, Content-Type, Depth, Destination, Overwrite, If-None-Match`
+- and answer `OPTIONS` requests without asking for a password.
+
+Deleting on WebDAV goes to the trash bin on Nextcloud and ownCloud; on other servers it may be permanent, and Emerald says so before deleting.
+</details>
+
+What each cloud supports:
+
+| | Google Drive | Dropbox | OneDrive | WebDAV |
+|---|:-:|:-:|:-:|:-:|
+| View, filter, search, notes, customization | ✓ | ✓ | ✓ | ✓ |
+| Edit, create, upload, move, rename, delete | ✓ | ✓ | ✓ | ✓ |
+| Version history and trash in Emerald | ✓ | | | |
+| What's new (changes by other people) | ✓ | | ✓ | |
+| Google Docs, Sheets and Slides as text | ✓ | | | |
+
 ## How it is built
 
-Plain HTML, CSS and JavaScript, with no build step. Libraries load from CDNs: d3 (diagram), marked (Markdown), highlight.js (code), PapaParse and SheetJS (CSV and Excel), pdf.js (PDF), Google Identity Services and the Drive REST API v3. Fonts: Geist and Geist Mono.
+Plain HTML, CSS and JavaScript, with no build step. Libraries load from CDNs: d3 (diagram), marked (Markdown), highlight.js (code), PapaParse and SheetJS (CSV and Excel), pdf.js (PDF), Google Identity Services and the Drive REST API v3, the Dropbox HTTP API, Microsoft Graph, and plain WebDAV. Fonts: Geist and Geist Mono.
 
 ```
 index.html          the page: header, canvas and panels
@@ -206,7 +271,8 @@ js/core.js          version, helpers, icons, folder loading, opening files
 js/viewers.js       R chunks, code themes, PDF and images
 js/diagram.js       the diagram and folder customization
 js/canvas.js        popover, notes, quick look, deadlines, search, minimap
-js/drive.js         reading and writing Google Drive, local cache
+js/drive.js         cloud loading and writing, Google Drive, local cache
+js/cloud.js         Dropbox, OneDrive and WebDAV; the “Connect a cloud” window
 js/features.js      layouts, export, links, recent, status, BibTeX, notebooks, history, trash
 js/extras.js        Sweave, view output, what's new, board, keyboard, ⋯ menu
 js/init.js          startup (loads last)

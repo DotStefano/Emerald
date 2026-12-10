@@ -175,7 +175,7 @@ function fileDrop(el,getFolder){
     const fs=[...e.dataTransfer.files].filter(f=>f.size||f.type);if(fs.length)uploadFiles(n,fs);else toast('Only files can be dropped, not folders')});
 }
 addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
-addEventListener('drop',e=>{if(hasFiles(e)){e.preventDefault();if(source!=='drive')toast('Uploading only works with Google Drive');else toast('Drop the files on a folder')}});
+addEventListener('drop',e=>{if(hasFiles(e)){e.preventDefault();if(source!=='drive')toast('Uploading only works in a cloud folder');else toast('Drop the files on a folder')}});
 // ======================= version history =======================
 function modal(title,html,width=560){
   const box=document.createElement('div');box.className='modal on';
@@ -205,7 +205,7 @@ async function showHistory(leaf){
 }
 // ======================= trash =======================
 async function showTrash(){
-  if(source!=='drive'||!root)return toast('The trash is Google Drive’s: connect it first');
+  if(source!=='drive'||!root||!P().caps.trash)return toast('The trash can only be shown for Google Drive');
   const m=modal('Trash of “'+root.name+'”','<p class="note">Searching…</p>',600);
   const ids=new Map();walk(root,n=>{if(n.drive)ids.set(n.drive.id,n)});
   try{

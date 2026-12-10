@@ -470,3 +470,19 @@ table.bib th{cursor:pointer;user-select:none}table.bib a{color:var(--accent);tex
 .brand b .wver{font:500 10px var(--mono);color:var(--faint);margin-left:6px;padding:1px 5px;border:1px solid var(--line);border-radius:5px;vertical-align:1px}
 .wbox .wverl{display:inline-block;margin-top:6px;text-decoration:none;color:var(--faint)}.wbox .wverl:hover{color:var(--accent)}
 #moreMenu .ver{display:block;margin:6px 0 0;padding:8px 8px 4px;border-top:1px solid var(--line);font:11px var(--mono);color:var(--faint);text-decoration:none}#moreMenu .ver:hover{color:var(--accent)}
+
+/* connect a cloud */
+.cgrid{display:grid;gap:8px}
+.cpv{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;color:var(--fg);font:inherit;width:100%}
+.cpv:hover{border-color:var(--accent);background:var(--hov)}
+.cpv b{display:block;font-weight:600;font-size:14px}.cpv small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.cpv.off{opacity:.55}.cpv.off:hover{border-color:var(--line);background:var(--panel)}
+.cpv .pi{width:30px;height:30px;flex:none;padding:6px;border-radius:8px;background:var(--sel);fill:none;stroke:var(--acc);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.dform{display:grid;gap:10px}.dform label{display:grid;gap:4px}.dform label span{font-size:12px;color:var(--mut);font-weight:500}
+.dform input,.dform select{height:36px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:0 10px;font:inherit;outline:0}
+.dform select:focus,.dform input:focus{border-color:var(--accent)}
+.dform .note{margin:0}.dform code{font:11px var(--mono)}
+.fcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:13px;margin-bottom:6px}
+.fcrumb button{border:0;background:none;color:var(--accent);cursor:pointer;padding:2px 4px;border-radius:5px;font:inherit}.fcrumb button:last-child{color:var(--fg);font-weight:600}
+.fcrumb button:hover{background:var(--hov)}.fcrumb span{color:var(--faint)}
+.fpick .hrow{cursor:pointer}.fpick .hrow:hover{background:var(--hov)}.fpick .chev{margin-left:auto;color:var(--faint);font-size:18px}
