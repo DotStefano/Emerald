@@ -124,7 +124,8 @@ $('#moreBtn').onclick=()=>{const mn=$('#moreMenu');if(!mn.classList.toggle('on')
     <p class="mh">Export the diagram</p><button class="fv" data-x="png">${ic('down',15)}<span>PNG image</span></button><button class="fv" data-x="svg">${ic('down',15)}<span>SVG (editable in Illustrator or Inkscape)</span></button>
     <p class="mh">Appearance</p>${TH.map(t=>`<button class="fv${appTheme===t[0]?' on':''}" data-th="${t[0]}"><span class="ck2">${appTheme===t[0]?'✓':''}</span><span>${t[1]} theme</span></button>`).join('')}
     <button class="fv${qlOn?' on':''}" data-q><span class="ck2">${qlOn?'✓':''}</span><span>Quick look on hover<small>Preview files without opening them</small></span></button>
-    <p class="mh">Drive</p><button class="fv" data-t>${ic('trash',15)}<span>Trash</span></button>`;
+    <p class="mh">Drive</p><button class="fv" data-t>${ic('trash',15)}<span>Trash</span></button>
+    <a class="ver" href="https://github.com/DotStefano/Emerald/blob/main/CHANGELOG.md" target="_blank" rel="noopener" title="What changed in each version">Emerald v${APP_VERSION}</a>`;
   const V={board:showBoard,lvl:expandLevel,col:collapseAll};mn.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{mn.classList.remove('on');V[b.dataset.v]()});
   mn.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{mn.classList.remove('on');setTheme(b.dataset.th)});
   mn.querySelector('[data-q]').onclick=()=>{mn.classList.remove('on');qlToggle();toast(qlOn?'Quick look on':'Quick look off')};
