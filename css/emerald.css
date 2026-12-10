@@ -457,3 +457,10 @@ table.bib th{cursor:pointer;user-select:none}table.bib a{color:var(--accent);tex
 #board .bc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}#board .bc b{font-weight:600;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #board .bc small{font:10.5px var(--mono);color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#board .bc small.tgs{color:var(--accent)}
 .rnwbar{position:sticky;top:0;z-index:2;background:var(--panel)}
+
+/* logotipo: la E es un árbol horizontal y la l una barra */
+.wm{white-space:nowrap}
+.wm .wE{height:.74em;width:auto;vertical-align:0;margin-right:.07em;overflow:visible}
+.wm .wE path{stroke:currentColor;fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.wm .wE circle{fill:#10B981}
+.wm .sl{color:#10B981;font-weight:600;margin:0 .02em}
