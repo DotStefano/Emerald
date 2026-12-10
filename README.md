@@ -18,12 +18,24 @@ Es un solo archivo (`index.html`), sin servidor propio: los archivos viajan de G
 
 **Escribir** (solo en Google Drive)
 - Editar notas y scripts; se guarda con Ctrl/⌘+S
-- Crear carpetas y notas `.md`
+- Crear carpetas y archivos de cualquier tipo (`.md`, `.R`, `.csv`…)
+- Mover archivos y carpetas arrastrándolos a otra carpeta
 - Subir archivos
 - Renombrar
 - Mover a la papelera. Nunca borra de forma definitiva: lo eliminado se recupera desde Drive durante 30 días.
 
-La carpeta local se puede ver, pero no modificar.
+**Organizar**
+- **Filtro** arriba a la izquierda del diagrama: por nombre o por `#etiqueta`. Muestra solo las carpetas que coinciden y el camino hasta ellas.
+- **Tronco**: al abrir una carpeta o un archivo se resalta el camino desde la raíz y el resto se atenúa.
+- **Personalizar** (botón de paleta en la viñeta): emoji, color de la rama, etiquetas y grupo.
+- **Grupos**: las carpetas hermanas con el mismo grupo se dibujan juntas, dentro de un recuadro con su nombre.
+- **Favoritos**: estrella en la viñeta; el menú **Favoritos** lleva directo a cada una.
+- **Botones +** al pasar el ratón sobre una tarjeta: el de abajo crea una subcarpeta, el de la derecha una carpeta al mismo nivel.
+- **Orden manual**: arrastra las filas de la viñeta para ordenarlas.
+
+La personalización se guarda en `.emerald.json` dentro de la carpeta raíz de Drive, así que se ve igual en cualquier PC. Con una carpeta local se guarda en el navegador.
+
+La carpeta local se puede ver y personalizar, pero no modificar.
 
 ## Uso
 
@@ -37,7 +49,11 @@ La carpeta local se puede ver, pero no modificar.
 | Ver qué hay en una carpeta | Clic en su tarjeta: se abre la viñeta |
 | Desplegar una carpeta en el árbol | Doble clic en la tarjeta, o en la flecha de la tarjeta |
 | Moverse por el diagrama | Arrastrar con el ratón y usar la rueda; zoom y encuadre abajo a la derecha |
-| Acciones de carpeta | Botones de la viñeta: nueva carpeta, nueva nota, subir, renombrar, papelera |
+| Acciones de carpeta | Botones de la viñeta: nueva carpeta, nuevo archivo, subir, renombrar, papelera |
+| Filtrar | Escribe en **Filtrar carpetas**; `#etiqueta` busca por etiqueta. Esc lo borra. |
+| Ícono, color, etiquetas, grupo | Botón de paleta en la viñeta |
+| Favoritos | Estrella en la viñeta; luego el menú **Favoritos** |
+| Ordenar o mover | Arrastra una fila: sobre otra fila la reordena, sobre una carpeta la mueve |
 | Ver un archivo a pantalla completa | Botón de ampliar, junto a la X del panel |
 | Acciones de archivo | Botones del panel: **Editar**, renombrar, papelera, **Drive** (abrir en Google Drive) |
 
